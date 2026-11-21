@@ -1,0 +1,2203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Typography Lab 01 — Anatomy of Type &amp; Type Classifications</title>
+<meta name="author" content="Virag B. White">
+<!-- Copyright © 2026 Virag B. White. All rights reserved. Third-party fonts remain subject to their respective licenses. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&family=Bodoni+Moda:opsz,wght@6..96,400;6..96,700&family=EB+Garamond:wght@400;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Libre+Baskerville:wght@400;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #EFF1F4;
+  --surf: #FFFFFF;
+  --sub: #F8F9FA;
+  --ink: #2A2D34;
+  --dark: #1E2025;
+  --mute: #5C6270;
+  --teal: #52B2C6;
+  --ttint: #EBF7F9;
+  --terra: #D66244;
+  --rtint: #FDF0EC;
+  --line: #DCE0E5;
+  --gap: 16px;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 14.5px/1.55 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Uniform 3-Column Swiss Grid Shell */
+.shell {
+  min-height: 100dvh;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--gap);
+  display: grid;
+  grid-template-columns: 225px minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: stretch;
+}
+
+.panel {
+  background: var(--surf);
+  border: 1px solid var(--line);
+  padding: 18px;
+  min-width: 0;
+}
+
+/* Panel background hierarchy (Phase 1 colors): navigation rail and the upper instructional
+   panel of each column are light gray; lower interactive panels stay white (var(--surf)). */
+.side,
+.col-stack > .panel:first-child {
+  background: var(--sub);
+}
+
+/* Column 1: Left Navigation Rail */
+.side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 16px;
+}
+
+.kicker {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 16px;
+  margin-bottom: 18px;
+}
+
+.knum {
+  font: 700 44px/0.95 'Oswald', sans-serif;
+  color: var(--dark);
+  letter-spacing: -0.02em;
+  display: block;
+}
+
+/* Header composition: a 3px terracotta rule to the left of "01 / TYPOGRAPHY / LAB".
+   The rule is trimmed to the visible lettering: it starts at the top of "01" and ends at
+   the baseline of "LAB" (the text boxes are slightly taller than the letters themselves). */
+.kbrand {
+  position: relative;
+  padding-left: 13px;
+}
+
+/* The header is a button (click to replay the entrance). Strip the browser's default
+   button styling so it looks exactly like the plain header it replaced. */
+button.kbrand {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0 0 0 13px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.kbrand::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 3px;
+  width: 3px;
+  background: var(--terra);
+}
+
+.kmeta {
+  font: 500 11px/1.2 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+  margin-top: 6px;
+  display: block;
+}
+
+.nlbl {
+  font: 500 10.5px/1 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--mute);
+  margin-bottom: 10px;
+}
+
+.nstack {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.nbtn {
+  min-height: 48px;
+  min-width: 0;
+  width: 100%;
+  padding: 12px 10px;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  color: var(--dark);
+  font: 600 11px/1.25 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.015em;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  transition: all 0.18s ease;
+  touch-action: manipulation;
+}
+
+.nbtn:hover {
+  border-color: var(--dark);
+}
+
+.nbtn[aria-selected="true"] {
+  background: var(--dark);
+  border-color: var(--dark);
+  color: #FFFFFF;
+}
+
+.nbtn[aria-selected="true"] .ndot {
+  background: var(--terra);
+}
+
+.ndot {
+  width: 8px;
+  height: 8px;
+  background: var(--line);
+  flex-shrink: 0;
+}
+
+/* Rail watermark: decorative "TYPe" letterforms behind the navigation content.
+   Absolutely positioned (so it takes no space in the rail's layout), clipped to the rail,
+   painted under the rail's content (isolation + z-index:-1), ignored by pointer and screen readers. */
+.side { position: relative; isolation: isolate; }
+/* All letters are placed from the rail's top edge, so they stay put when the rail's height
+   changes with the active view. The clipping area stops 92px above the rail's bottom, just
+   above the copyright footer and its divider, so a short rail crops the letters instead of
+   letting them run behind the footer. */
+.wm {
+  position: absolute;
+  inset: 0 0 92px 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+.wm span {
+  position: absolute;
+  line-height: 0.8;
+  white-space: nowrap;
+  user-select: none;
+}
+.wm-t { left: -7px; top: 290px; font: 700 330px 'Bodoni Moda', Georgia, serif; font-variation-settings: 'opsz' 6; color: var(--dark); opacity: 0.045; }
+.wm-y { left: 62px;  top: 330px; font: 400 330px 'EB Garamond', Georgia, serif; color: var(--dark); opacity: 0.06; }
+.wm-p { left: -20px; top: 428px; font: 400 360px 'Libre Baskerville', Georgia, serif; color: var(--terra); opacity: 0.09; }
+.wm-e { left: 72px; top: 400px; font: 600 330px 'EB Garamond', Georgia, serif; color: var(--teal); opacity: 0.12; }
+/* In the tablet and phone layouts the rail becomes a short horizontal band: no room for the composition. */
+@media (max-width: 1120px) { .wm { display: none; } }
+
+/* Page-load entrance (plays once, ~1.1s; opacity and transform only).
+   Keyframes list only a starting state, so each element finishes at its own existing
+   opacity and position. None of these elements use transform for placement, and
+   "backwards" fill removes the animation entirely once it ends (no leftover transform).
+   The rail is never hidden when switching study views, so the sequence doesn't replay. */
+@keyframes tl-rise { from { opacity: 0; transform: translateY(var(--tl-rise, 10px)); } }
+@keyframes tl-fade { from { opacity: 0; } }
+.knum           { animation: tl-rise 0.4s ease-out backwards; --tl-rise: 10px; }
+.kbrand::before { animation: tl-fade 0.4s ease-out backwards; }
+.kmeta          { animation: tl-rise 0.5s ease-out 0.15s backwards; --tl-rise: 7px; }
+.wm span        { animation: tl-rise 0.5s ease-out backwards; }
+.wm .wm-t { animation-delay: 0.3s; --tl-rise: 12px; }
+.wm .wm-y { animation-delay: 0.4s; --tl-rise: 10px; }
+.wm .wm-p { animation-delay: 0.5s; --tl-rise: 14px; }
+.wm .wm-e { animation-delay: 0.6s; --tl-rise: 9px; }
+@media (prefers-reduced-motion: reduce) {
+  .knum, .kmeta, .kbrand::before, .wm span { animation: none; }
+}
+/* Replay: JS adds .tl-replay to the rail for one frame, which removes the animations;
+   removing the class again starts the same entrance from the beginning. */
+.side.tl-replay .knum, .side.tl-replay .kmeta,
+.side.tl-replay .kbrand::before, .side.tl-replay .wm span { animation: none; }
+
+.sfoot {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  margin-top: 20px;
+  font: 400 11.5px/1.45 'JetBrains Mono', monospace;
+  color: var(--mute);
+}
+
+.sfoot strong {
+  color: var(--dark);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Page footer: the copyright shown after all content once the rail moves to the top
+   (1120px and narrower, the existing breakpoint). It sits after the grid, in normal flow,
+   aligned with the page margins. Only one copyright is ever shown: the rail's .sfoot on
+   desktop, this footer on tablet and phone (the hidden one is display:none, so screen
+   readers skip it too). */
+.pfoot {
+  display: none;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 var(--gap) 24px;
+  font: 400 11.5px/1.45 'JetBrains Mono', monospace;
+  color: var(--mute);
+}
+.pfoot > div {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.pfoot strong {
+  color: var(--dark);
+  display: block;
+  margin-bottom: 4px;
+}
+@media (max-width: 1120px) {
+  .side .sfoot { display: none; }
+  .pfoot { display: block; }
+}
+@media (max-width: 360px) {
+  .pfoot { padding-inline: 8px; } /* matches the .shell padding at this width */
+}
+
+/* Column 2 & Column 3 Stacks */
+.col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+
+.col-stack[hidden] {
+  display: none;
+}
+
+/* Typography & Header */
+.stitle {
+  font: 700 clamp(30px, 3vw, 42px)/0.95 'Oswald', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--terra);
+  margin: 0 0 10px;
+}
+
+.lead {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.clbl {
+  font: 600 11px/1.2 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mute);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Control Row */
+.ctrl-bar {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.ssel {
+  min-width: min(260px, 100%);
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0 36px 0 12px;
+  background: var(--rtint);
+  border: 1px solid var(--terra);
+  color: var(--dark);
+  font: 600 13.5px/1.2 'Inter', sans-serif;
+  cursor: pointer;
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, #1E2025 50%), linear-gradient(135deg, #1E2025 50%, transparent 50%);
+  background-position: calc(100% - 18px) 19px, calc(100% - 13px) 19px;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+}
+
+/* Viewport-Safe Tooltip (Right-aligned so it never clips off the right edge) */
+.tip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--terra);
+  background: var(--rtint);
+  color: var(--dark);
+  font: 700 11px/1 'JetBrains Mono', monospace;
+  cursor: help;
+}
+
+.tbub {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: min(260px, 75vw);
+  padding: 10px 12px;
+  background: var(--dark);
+  color: #FFFFFF;
+  font: 400 12px/1.45 'Inter', sans-serif;
+  text-transform: none;
+  letter-spacing: 0;
+  z-index: 40;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-4px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.tip:hover .tbub,
+.tip:focus .tbub {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Anatomy Stage */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.svgbox {
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  position: relative;
+  overflow: hidden;
+}
+
+.svgbox svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+}
+
+@keyframes pulse {
+  0% { r: 9; opacity: 0.9; }
+  70% { r: 20; opacity: 0; }
+  100% { r: 20; opacity: 0; }
+}
+
+.hpulse {
+  animation: pulse 1.9s infinite ease-out;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hpulse { animation: none; }
+}
+
+/* Metric Lines Strip */
+.gsec {
+  margin-top: 14px;
+}
+
+.gbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.gbtn {
+  min-height: 44px;
+  padding: 0 11px;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  color: var(--dark);
+  font: 500 12.5px/1 'Inter', sans-serif;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+
+.gbtn:hover {
+  border-color: var(--terra);
+}
+
+.gbtn[aria-pressed="true"] {
+  background: var(--rtint);
+  border-color: var(--terra);
+  color: var(--dark);
+  font-weight: 600;
+}
+
+.sw {
+  width: 10px;
+  height: 10px;
+  display: inline-block;
+}
+
+.gcall {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--rtint);
+  border: 1px solid var(--terra);
+  border-left: 4px solid var(--terra);
+  color: var(--dark);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.ghead {
+  font: 700 12px/1.2 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 4px;
+}
+
+/* Type Classifications List (Col 2 in View 02) */
+.crows {
+  display: grid;
+  gap: 10px;
+}
+
+.crow {
+  width: 100%;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  padding: 7px 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+  gap: 14px;
+  align-items: center;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+
+.crow:hover {
+  border-color: var(--teal);
+}
+
+.crow[aria-pressed="true"] {
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.crow-lbl {
+  font: 600 12px/1.2 'JetBrains Mono', monospace;
+  color: var(--mute);
+}
+
+.crow[aria-pressed="true"] .crow-lbl {
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.crow-spec {
+  font-size: clamp(26px, 3vw, 42px);
+  line-height: 1.25;
+  color: var(--dark);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Visual Anatomy Diagram inside Column 3 for Classifications (Reference Style) */
+.vis-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 10px 0 12px;
+}
+
+.vis-box {
+  border: 1px solid var(--line);
+  background: #FFFFFF;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.vis-box svg {
+  width: 100%;
+  height: 150px;
+  display: block;
+}
+
+.vis-cap {
+  font: 500 10.5px/1.3 'JetBrains Mono', monospace;
+  color: var(--mute);
+  margin-top: 6px;
+}
+
+.dna-kv {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 6px 10px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+}
+
+.dna-dt {
+  font-weight: 600;
+  color: var(--mute);
+}
+
+.pips {
+  display: inline-flex;
+  gap: 3px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+
+.pips i {
+  width: 14px;
+  height: 6px;
+  border: 1px solid var(--dark);
+  display: block;
+}
+
+.pips i.f {
+  background: var(--dark);
+}
+
+/* Column 3: Aligned Deck Header + 3D Flashcard */
+.dhdr {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.dtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.dbadge {
+  background: var(--teal);
+  color: var(--dark);
+  font: 700 11px/1 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 6px 10px;
+}
+
+.dcnt {
+  font: 700 13px/1 'JetBrains Mono', monospace;
+  color: var(--dark);
+}
+
+.dsub {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--mute);
+}
+
+.scene {
+  perspective: 1200px;
+  flex: 1;
+  min-width: 0;
+}
+
+.fcard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-height: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.fcard.flipped {
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fcard { transition: none; }
+}
+
+.cface {
+  position: relative;
+  grid-area: 1 / 1;
+  min-width: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.cback {
+  transform: rotateY(180deg);
+  border-top: 4px solid var(--terra);
+}
+
+.cfront {
+  border-top: 4px solid var(--teal);
+}
+
+.ctag {
+  font: 600 11px/1 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--mute);
+  margin-bottom: 8px;
+}
+
+.cq {
+  font: 600 16.5px/1.35 'Inter', sans-serif;
+  color: var(--dark);
+  margin: 0 0 12px;
+}
+
+.clist {
+  display: grid;
+  gap: 8px;
+}
+
+.cbtn {
+  min-height: 44px;
+  padding: 9px 12px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  color: var(--dark);
+  font: 500 13.5px/1.3 'Inter', sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+
+.cbtn:hover {
+  border-color: var(--dark);
+  background: #FFFFFF;
+}
+
+.cbtn.ok {
+  background: var(--teal);
+  border-color: var(--teal);
+  color: var(--dark);
+  font-weight: 700;
+}
+
+.cbtn.no {
+  background: var(--rtint);
+  border-color: var(--terra);
+  color: var(--dark);
+}
+
+.fb {
+  min-height: 20px;
+  font: 600 12px/1.3 'JetBrains Mono', monospace;
+  margin-top: 8px;
+  color: var(--dark);
+}
+
+.fb:empty { padding:0; border:0; }
+.fb.ok,.fb.no { padding:12px; font:600 14px/1.45 Inter,sans-serif; border-left:4px solid; }
+.fb.ok { background:var(--ttint); border-color:var(--teal); }
+.fb.no { background:var(--rtint); border-color:var(--terra); }
+
+.aterm {
+  font: 700 25px/1.1 'Oswald', sans-serif;
+  text-transform: uppercase;
+  color: var(--terra);
+  margin: 0 0 8px;
+}
+
+.adef {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+
+.awhy {
+  padding: 9px 11px;
+  background: var(--ttint);
+  border-left: 3px solid var(--teal);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--dark);
+}
+
+.cctrl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  padding-top: 12px;
+  margin-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.bpri {
+  min-height: 44px;
+  padding: 8px 12px;
+  background: var(--terra);
+  border: 1px solid var(--terra);
+  color: #FFFFFF;
+  font: 600 12.5px/1.25 'Inter', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bpri:hover {
+  background: #bf5236;
+}
+
+/* Disabled primary button (Next specimen before a correct answer): dimmed, no hover. */
+.bpri:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.bpri:disabled:hover {
+  background: var(--terra);
+}
+
+.bstp {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 10px;
+  background: var(--surf);
+  border: 1px solid var(--line);
+  color: var(--dark);
+  font: 600 12px/1.25 'JetBrains Mono', monospace;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.bstp:hover {
+  border-color: var(--dark);
+}
+
+.bteye {
+  min-height: 44px;
+  padding: 0 16px;
+  background: var(--rtint);
+  border: 1px solid var(--terra);
+  color: var(--dark);
+  font: 700 12.5px/1 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.16s ease;
+  touch-action: manipulation;
+}
+
+.bteye[aria-pressed="true"] {
+  background: var(--terra);
+  color: #FFFFFF;
+}
+
+.scoreline { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px; font-size:12px; }
+.scoreline .bstp { min-height:32px; }
+.quiz-specimen { display:flex; flex-direction:column; align-items:center; padding:24px 8px; background:white!important; border-color:var(--line)!important; cursor:default; }
+.quiz-specimen .crow-spec { font-size:clamp(42px,7vw,86px); white-space:normal; }
+
+/* Type Classifications panels (formerly inline styles in the HTML). */
+/* Test Your Eye button and its "?" help tip, side by side. */
+.eye-with-tip { display:flex; align-items:center; gap:8px; }
+/* Column 2 lower panel: the specimen rows, centered vertically. */
+.class-rows-panel { flex:1; display:flex; flex-direction:column; justify-content:center; }
+/* Column 3 lower panel: the specimen inspector. */
+#class-inspector-panel { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+#insp-title { margin-bottom:4px; }
+#dna-desc { margin-bottom:0; }
+/* Quiz area (shown only in Test Your Eye mode). */
+#quiz-class-box { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
+#class-choices { grid-template-columns:1fr 1fr; gap:6px; }
+#class-next { margin-top:12px; width:100%; }
+/* Responsive layout: preserve existing controls and content. */
+.ctrl-bar > div { min-width: 0; }
+@media (max-width: 1120px) {
+  .shell { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+  .side { grid-column:1 / -1; flex-direction:row; align-items:center; flex-wrap:wrap; gap:12px; padding:14px 16px; }
+  .side > div:first-child { display:flex; align-items:center; flex:1; flex-wrap:wrap; gap:12px; min-width:0; }
+  .kicker { border-bottom:0; padding-bottom:0; margin:0; }
+  .nlbl { display:none; }
+  .nstack { grid-template-columns:1fr 1fr; flex:1; }
+  .nbtn { font-size:12px; letter-spacing:0.035em; }
+  .sfoot { margin:0; padding:0; border:0; }
+  .crow { grid-template-columns:1fr; gap:6px; }
+  .vis-pair { grid-template-columns:1fr; }
+}
+@media (max-width:767px) {
+  .shell { grid-template-columns:minmax(0,1fr); align-items:start; min-height:0; }
+  .side > div:first-child { flex-basis:100%; }
+  .nstack { flex-basis:100%; }
+  .nbtn { font-size:11.5px; letter-spacing:0.015em; }
+  .panel { padding:14px; }
+  .col-stack { gap:var(--gap); }
+  #col2-anatomy, #col2-class { min-height: min(700px, 90svh); }
+  .stage { gap:22px; }
+  .svgbox svg { max-height:none; }
+  .cface { padding:14px; }
+  .vis-pair { grid-template-columns:1fr 1fr; }
+  .crow-spec { font-size:clamp(28px, 7vw, 42px); }
+  .quiz-specimen .crow-spec { font-size:clamp(42px, 12vw, 86px); }
+  .cctrl { gap:5px; }
+  .cctrl .bstp { padding-inline:6px; }
+  .cctrl .bpri { padding-inline:6px; }
+}
+/* V8: visual alignment refinements, no new interface controls. */
+.nbtn > span:first-child { min-width:0; white-space:nowrap; }
+.select-with-tip { display:flex; align-items:center; gap:8px; min-width:0; }
+.select-with-tip .ssel { flex:1 1 auto; }
+.select-with-tip .tip { flex:0 0 20px; }
+/* Match the horizontal divider between top and lower panels in both modes. */
+#col2-anatomy > .panel:first-child,
+#col2-class > .panel:first-child { min-height:320px; }
+/* Historical classification uses the established blue palette. */
+#col2-class .stitle { color:var(--teal); }
+#col2-class .bteye { background:var(--ttint); border-color:var(--teal); }
+#col2-class .bteye[aria-pressed="true"] { background:var(--teal); color:var(--dark); }
+#col2-class .tip { background:var(--ttint); border-color:var(--teal); }
+@media (max-width:1120px) {
+  #col2-anatomy > .panel:first-child,
+  #col2-class > .panel:first-child { min-height:340px; }
+}
+@media (max-width:767px) {
+  #col2-anatomy > .panel:first-child,
+  #col2-class > .panel:first-child { min-height:0; }
+}
+@media (max-width:420px) {
+  .nstack { grid-template-columns:1fr; }
+}
+
+@media(max-width:360px) {
+  .shell { padding:8px; gap:8px; }
+  .vis-pair { grid-template-columns:1fr; }
+  #class-choices { grid-template-columns:1fr; }
+}
+
+
+/* V9: approved layout corrections; existing palette only. */
+/* Keep the quiz controls within the visible right-hand panel on laptop screens. */
+#col3-class.quiz-active #class-inspector-panel { justify-content:flex-start; gap:10px; }
+#col3-class.quiz-active .vis-pair { margin:4px 0 6px; gap:6px; }
+#col3-class.quiz-active .vis-box { padding:5px; }
+#col3-class.quiz-active .vis-box svg { height:85px; }
+#col3-class.quiz-active #quiz-class-box { margin-top:auto; padding-top:8px; }
+#col3-class.quiz-active #class-choices .cbtn { min-height:36px; padding:6px 9px; }
+#col3-class.quiz-active #class-feedback { margin-top:6px; }
+#col3-class.quiz-active #class-feedback.ok, #col3-class.quiz-active #class-feedback.no { padding:7px 9px; font-size:12px; }
+#col3-class.quiz-active #class-next { margin-top:8px; }
+
+
+/* V10: narrowly scoped correction to the select border. */
+/* A single terracotta hairline in every state; keyboard focus adds the shared focus ring (see Keyboard focus). */
+#style-select.ssel { border: 1px solid var(--terra); }
+#style-select.ssel:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+/* ==========================================================================
+   THIRD COLUMN: shared layout for both learning modes
+   #col3-anatomy = flashcard deck (header + .scene)
+   #col3-class   = specimen inspector (header + #class-inspector-panel)
+   Both use the same rows so their dividers line up when switching modes.
+   ========================================================================== */
+
+/* Header panel: no minimum height at any width. */
+#col3-anatomy > .dhdr, #col3-class > .dhdr { min-height:0; }
+
+@media (min-width:768px) {
+  /* Two fixed rows: a 170px header, then a lower panel at least 450px tall. */
+  #col3-anatomy, #col3-class {
+    display: grid;
+    grid-template-rows: 170px minmax(450px, 1fr);
+    align-content: stretch;
+  }
+  /* Hidden-view guard: the grid display above would otherwise override the
+     [hidden] attribute and show both learning modes at once. Keep this. */
+  #col3-anatomy[hidden], #col3-class[hidden] { display:none; }
+
+  #col3-anatomy > .dhdr, #col3-class > .dhdr { height:170px; }
+  #col3-anatomy > .scene, #col3-class > #class-inspector-panel {
+    height:100%;
+    min-height:450px;
+  }
+  /* Flashcard scene: stretch the card to fill the lower row (flip unaffected). */
+  .col-stack > .scene { display:flex; }
+  .col-stack > .scene > .fcard { flex:1; }
+}
+
+/* 4px top divider on the lower panels.
+   Classifications: cyan divider on the inspector panel.
+   Anatomy: no panel divider; each flashcard face supplies its own 4px stripe
+   (.cfront cyan, .cback terracotta), which turns with the card when it flips. */
+#col3-class > #class-inspector-panel {
+  border-top: 4px solid var(--teal);
+}
+/* Test Your Eye mode: the same divider turns terracotta (JS toggles .quiz-active on #col3-class). */
+#col3-class.quiz-active > #class-inspector-panel {
+  border-top-color: var(--terra);
+}
+
+/* ==========================================================================
+   KEYBOARD FOCUS (Phase 5.2): one consistent terracotta ring for every control.
+   The 2px gap keeps the ring distinct from terracotta buttons and from borders.
+   ========================================================================== */
+button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
+  outline: 2px solid var(--terra);
+  outline-offset: 2px;
+}
+/* Dropdown after mouse/touch use: keep only its single terracotta hairline (marker set by JS on pointerdown). */
+#style-select[data-pointer-focus]:focus-visible { outline: none; }
+
+/* ==========================================================================
+   PHONE ANATOMY LAYOUT (Mobile Stage 4, 767px and narrower)
+   The Anatomy view shows exploration and flashcards together, so one order serves both:
+   intro, flashcard scorekeeper, specimen + guides, flashcard. The two column sections become
+   "display: contents" (as in Test Your Eye) so their panels can be re-ordered; this also
+   drops the 700px column minimum, making the specimen panel content-height. The specimen
+   SVG itself is untouched, so the guides and the feature marker stay exactly aligned.
+   ========================================================================== */
+@media (max-width:767px) {
+  #col2-anatomy:not([hidden]), #col3-anatomy:not([hidden]) { display: contents; }
+  #col2-anatomy > .panel:first-child { order: 1; }
+  #col3-anatomy > .dhdr { order: 2; }
+  #col2-anatomy > .stage { order: 3; gap: 14px; }
+  #col3-anatomy > .scene { order: 4; }
+  #col2-anatomy .gsec { margin-top: 0; }
+
+  /* Compact flashcard scorekeeper, matching the Test Your Eye strip:
+     title + card counter on one line, first-try score + Reset score on the next. */
+  #col3-anatomy > .dhdr { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; }
+  #col3-anatomy .dtop { flex: 1 1 100%; margin-bottom: 0; }
+  #col3-anatomy .scoreline { flex: 1 1 100%; margin-bottom: 0; }
+  #col3-anatomy .dsub { display: none; }
+
+  /* Guide buttons: two rows — Ascender, Cap Height, Baseline / Meanline, Descender.
+     A six-column grid lets row 1 hold three buttons and row 2 two wider ones; labels may
+     wrap inside a button on very narrow screens rather than overflow. */
+  #guide-btns { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+  #guide-btns .gbtn { min-width: 0; padding: 0 6px; gap: 5px; justify-content: center; text-align: center; font: 500 11.5px/1.15 'Inter', sans-serif; }
+  #guide-btns .gbtn[aria-pressed="true"] { font-weight: 600; }
+  #guide-btns .sw { width: 8px; height: 8px; flex: 0 0 auto; }
+  #guide-btns .gbtn:nth-child(1) { order: 1; grid-column: span 2; }
+  #guide-btns .gbtn:nth-child(2) { order: 2; grid-column: span 2; }
+  #guide-btns .gbtn:nth-child(4) { order: 3; grid-column: span 2; }
+  #guide-btns .gbtn:nth-child(3) { order: 4; grid-column: span 3; }
+  #guide-btns .gbtn:nth-child(5) { order: 5; grid-column: span 3; }
+  #guide-btns .gbtn:not([aria-pressed="true"]):active { background: var(--sub); border-color: var(--terra); }
+}
+
+/* ==========================================================================
+   PHONE ALIGNMENT-GUIDE DISCLOSURE (Mobile Stage 4 refinement, 767px and narrower)
+   The guide buttons and the definition box sit behind one "Horizontal Alignment Guides"
+   button, collapsed by default (.gsec.gd-open when expanded). It collapses again when the
+   flashcard changes. The selected guide is kept while collapsed. Desktop and tablet keep the
+   original label and always-visible guides.
+   ========================================================================== */
+.gd-toggle { display: none; }
+@media (max-width:767px) {
+  .gsec > .clbl { display: none; } /* the button carries the label on phones */
+  .gd-toggle {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; min-height: 44px; margin: 0; padding: 0;
+    background: none; border: 0; color: var(--mute); text-align: left;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .gd-label { font: 600 11px/1.2 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); }
+  .gd-toggle .intro-chev { flex: 0 0 auto; color: var(--ink); }
+  .gd-toggle[aria-expanded="true"] .intro-chev { transform: rotate(-135deg); margin-top: 3px; }
+  .gsec:not(.gd-open) #guide-btns, .gsec:not(.gd-open) #guide-callout { display: none; }
+  .gsec.gd-open #guide-btns { margin-top: 4px; }
+}
+
+/* ==========================================================================
+   PHONE CLASSIFICATION DETAILS (Mobile refinement, 767px and narrower)
+   Regular view and Test Your Eye: the heading and both diagrams stay visible; contrast,
+   serifs and the description (#dna-details) sit behind "More about this classification",
+   collapsed by default (#col3-class.more-open when expanded). In the quiz the button only
+   appears once the details are revealed by a correct answer (JS mirrors #dna-details' hidden
+   state onto the button). Desktop and tablet show the details exactly as before.
+   ========================================================================== */
+.more-toggle { display: none; }
+@media (max-width:767px) {
+  .more-toggle {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; margin: 6px 0 0; padding: 0;
+    background: none; border: 0; color: var(--ink);
+    font: 500 13.5px/1.2 'Inter', sans-serif; text-align: left;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .more-toggle[hidden] { display: none; }
+  .more-toggle[aria-expanded="true"] .intro-chev { transform: rotate(-135deg); margin-top: 3px; }
+  #col3-class:not(.more-open) #dna-details { display: none; }
+}
+
+/* ==========================================================================
+   PHONE TEST YOUR EYE LAYOUT (Mobile Stage 3, 767px and narrower)
+   While the quiz runs (#col2-class.tye-on / #col3-class.quiz-active), the two column
+   sections become "display: contents", so their four panels join the page grid and can be
+   re-ordered with CSS alone: intro, scorekeeper, specimen, answers. Nothing is duplicated
+   and no script changes. This also drops the 700px column minimum for the quiz. The
+   :not([hidden]) guard keeps the sections hidden when the Anatomy view is showing.
+   ========================================================================== */
+@media (max-width:767px) {
+  #col2-class.tye-on:not([hidden]), #col3-class.quiz-active:not([hidden]) { display: contents; }
+  #col2-class.tye-on > .panel:first-child { order: 1; }
+  #col3-class.quiz-active > .dhdr { order: 2; }
+  #col2-class.tye-on > .class-rows-panel { order: 3; }
+  #col3-class.quiz-active > #class-inspector-panel { order: 4; }
+
+  /* Compact scorekeeper strip: TEST YOUR EYE badge, first-try score and Reset score. */
+  #col3-class.quiz-active > .dhdr { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; }
+  #col3-class.quiz-active .dtop { margin-bottom: 0; }
+  #col3-class.quiz-active #class-font-readout, #col3-class.quiz-active .dsub { display: none; }
+  #col3-class.quiz-active #class-score-wrap { flex: 1 1 auto; }
+  #col3-class.quiz-active .scoreline { margin-bottom: 0; }
+
+  /* Specimen: less padding above and below the word; the word itself is unchanged. */
+  #col2-class.tye-on .quiz-specimen { padding: 14px 8px; }
+
+  /* Answer buttons: 44px touch targets on phones (36px on desktop and tablet). */
+  #col3-class.quiz-active #class-choices .cbtn { min-height: 44px; }
+}
+
+/* ==========================================================================
+   PHONE TYPEFACE DISCLOSURE (Mobile Stage 2 refinement, 767px and narrower)
+   Anatomy of Type: the Historical Typeface Style dropdown sits behind a disclosure button
+   that shows the label and, in secondary text, the current typeface. It starts collapsed and
+   stays open after a choice. Desktop and tablet keep the plain label and visible dropdown.
+   ========================================================================== */
+.tf-toggle { display: none; }
+@media (max-width:767px) {
+  .tf-wrap .clbl { display: none; } /* the button carries the same label on phones */
+  .tf-toggle {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 44px; margin: 0; padding: 0;
+    background: none; border: 0; color: var(--mute); text-align: left;
+    cursor: pointer; touch-action: manipulation;
+  }
+  .tf-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .tf-label { font: 600 11px/1.2 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; color: var(--mute); }
+  .tf-current { font: 400 13px/1.3 'Inter', sans-serif; color: var(--mute); }
+  .tf-toggle .intro-chev { flex: 0 0 auto; margin-right: 4px; color: var(--ink); }
+  .tf-toggle[aria-expanded="true"] .intro-chev { transform: rotate(-135deg); margin-top: 3px; }
+  .tf-wrap:not(.tf-open) .select-with-tip { display: none; }
+  .tf-wrap.tf-open .select-with-tip { margin-top: 8px; }
+}
+
+/* ==========================================================================
+   PHONE CLASSIFICATION PICKER (Mobile Stage 2 refinement, 767px and narrower)
+   Regular Type Classifications view only: one row-styled button shows the selected
+   classification; the five rows appear below it when opened (#col2-class.picker-open).
+   Test Your Eye (#col2-class.tye-on) keeps the existing single quiz specimen and its
+   700px column minimum. Desktop and tablet never show the picker.
+   ========================================================================== */
+.crow-toggle { display: none; }
+@media (max-width:767px) {
+  #col2-class:not(.tye-on) { min-height: 0; } /* let the panel shrink to the compact picker */
+  #col2-class:not(.tye-on) .crow-toggle { display: grid; position: relative; padding-right: 44px; }
+  #col2-class:not(.tye-on) .crow-toggle .intro-chev { position: absolute; right: 18px; top: 50%; margin-top: -6px; }
+  #col2-class:not(.tye-on) .crow-toggle[aria-expanded="true"] { border-color: var(--dark); }
+  #col2-class:not(.tye-on) .crow-toggle[aria-expanded="true"] .intro-chev { margin-top: -2px; transform: rotate(-135deg); }
+  #col2-class:not(.tye-on):not(.picker-open) #class-rows { display: none; }
+  #col2-class.picker-open:not(.tye-on) #class-rows { margin-top: 10px; }
+  /* Pressed feedback on the options (selected rows keep their cyan fill). */
+  #class-rows .crow:not([aria-pressed="true"]):active { background: var(--ttint); border-color: var(--teal); }
+}
+
+/* ==========================================================================
+   PHONE INSTRUCTIONS (Mobile Stage 2, 767px and narrower = the existing phone breakpoint)
+   Each intro paragraph sits behind a "Tap to read instructions" button and starts collapsed.
+   The panel gets .intro-open when expanded. Controls below the paragraph (typeface dropdown,
+   Practice Identification / Test Your Eye) are outside it and always visible.
+   Desktop and tablet never show the button and always show the paragraph.
+   ========================================================================== */
+.intro-toggle { display: none; }
+@media (max-width:767px) {
+  .intro-toggle {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 44px; margin: 0; padding: 0;
+    background: none; border: 0; color: var(--ink);
+    font: 500 13.5px/1.2 'Inter', sans-serif; text-align: left;
+    cursor: pointer; touch-action: manipulation;
+  }
+  /* Small chevron: points down when collapsed, up when expanded. */
+  .intro-chev {
+    width: 7px; height: 7px; margin-top: -4px;
+    border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+    transform: rotate(45deg); transition: transform 0.15s ease;
+  }
+  .intro-toggle[aria-expanded="true"] .intro-chev { transform: rotate(-135deg); margin-top: 3px; }
+  .col-stack > .panel:first-child:not(.intro-open) .lead { display: none; }
+  .col-stack > .panel:first-child.intro-open .lead { margin-top: 4px; }
+}
+@media (max-width:767px) and (prefers-reduced-motion: reduce) {
+  .intro-chev { transition: none; }
+}
+
+/* ==========================================================================
+   PHONE NAVIGATION (Mobile Stage 1, 767px and narrower = the existing phone breakpoint)
+   Compact one-row header: "01 | TYPOGRAPHY / LAB" on the left (still the replay button),
+   a separate menu button on the right. The study-view buttons are hidden until the
+   menu is opened (.side.nav-open); display:none also keeps them out of the Tab order.
+   Desktop and tablet never show the menu button and always show the nav.
+   ========================================================================== */
+.nav-toggle { display: none; }
+@media (max-width:767px) {
+  /* Compact header: 5px top/bottom padding around the 44px controls (56px in all). */
+  .side { padding: 5px 14px; }
+  .kicker { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; width: 100%; }
+  /* One-line lockup: rule | 01 | TYPOGRAPHY LAB, centred on each other and on the menu
+     button. The logo button keeps a 44px-tall touch target. The line break is hidden, so the
+     space after it joins the two words; at extreme zoom the label may still wrap there. */
+  button.kbrand { width: auto; min-height: 44px; display: flex; align-items: center; gap: 8px; padding-left: 11px; }
+  .knum { font-size: 18px; line-height: 1; margin-top: -1.5px; } /* optical centre with the label */
+  .kmeta { margin-top: 0; font-size: 10px; line-height: 1; position: relative; top: 1.5px; } /* optical centring beside 01 */
+  .kmeta br { display: none; }
+  .kbrand::before { top: 50%; bottom: auto; height: 15px; transform: translateY(-50%); } /* matches the 01 */
+  .nav-toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: 44px; height: 44px; margin-left: auto; padding: 0;
+    background: var(--surf); border: 1px solid var(--line); color: var(--dark);
+    cursor: pointer; touch-action: manipulation;
+  }
+  .nav-toggle[aria-expanded="true"] { border-color: var(--dark); }
+  /* Three bars; when open they become an X (no animation). */
+  .nav-toggle-bars, .nav-toggle-bars::before, .nav-toggle-bars::after {
+    display: block; width: 18px; height: 2px; background: currentColor; position: relative;
+  }
+  .nav-toggle-bars::before, .nav-toggle-bars::after { content: ""; position: absolute; left: 0; }
+  .nav-toggle-bars::before { top: -6px; }
+  .nav-toggle-bars::after { top: 6px; }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars { background: transparent; }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars::before { top: 0; transform: rotate(45deg); background: var(--dark); }
+  .nav-toggle[aria-expanded="true"] .nav-toggle-bars::after { top: 0; transform: rotate(-45deg); background: var(--dark); }
+  .side:not(.nav-open) .nstack { display: none; }
+
+  /* Study-view buttons inside the open phone menu: hover (mouse, trackpad, hovering pens),
+     pressed (touch, mouse, pen) and selected stay distinct. Pressed shows instantly; the
+     return to rest fades over 150ms. Keyboard focus keeps the shared terracotta ring. */
+  .side.nav-open .nbtn {
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .side.nav-open .nbtn:active { transition: none; background: var(--line); border-color: var(--dark); }
+  .side.nav-open .nbtn[aria-selected="true"]:active { background: var(--ink); border-color: var(--ink); }
+}
+@media (max-width:767px) and (hover: hover) {
+  .side.nav-open .nbtn:not([aria-selected="true"]):hover { background: var(--sub); border-color: var(--dark); }
+  .side.nav-open .nbtn:not([aria-selected="true"]):active { background: var(--line); }
+}
+@media (max-width:767px) and (prefers-reduced-motion: reduce) {
+  .side.nav-open .nbtn { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="panel side" aria-label="Typography Lab Navigation">
+    <div>
+      <div class="kicker">
+        <button type="button" class="kbrand" id="brand-replay" aria-label="Replay Typography Lab entrance animation">
+          <span class="knum">01</span>
+          <span class="kmeta">Typography<br> Lab</span>
+        </button>
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Study navigation menu" aria-expanded="false" aria-controls="study-nav"><span class="nav-toggle-bars" aria-hidden="true"></span></button>
+      </div>
+      <div class="nlbl">Select Study View</div>
+      <nav class="nstack" id="study-nav" role="tablist" aria-label="Typography Lab Sections">
+        <button class="nbtn" role="tab" id="tab-anatomy" aria-selected="true">
+          <span>Anatomy of Type</span><span class="ndot"></span>
+        </button>
+        <button class="nbtn" role="tab" id="tab-class" aria-selected="false">
+          <span>Type Classifications</span><span class="ndot"></span>
+        </button>
+      </nav>
+    </div>
+    <div class="sfoot">
+      <strong>© 2026 Virag B. White</strong>
+      All rights reserved.
+    </div>
+    <div class="wm" aria-hidden="true"><span class="wm-t">T</span><span class="wm-y">y</span><span class="wm-p">P</span><span class="wm-e">e</span></div>
+  </aside>
+
+  <section id="col2-anatomy" class="col-stack">
+    <div class="panel">
+      <h1 class="stitle">Anatomy of Type</h1>
+      <button type="button" class="intro-toggle" aria-expanded="false" aria-controls="intro-anatomy"><span>Tap to read instructions</span><span class="intro-chev" aria-hidden="true"></span></button>
+      <p class="lead" id="intro-anatomy"><strong>Explore the anatomy</strong> of letterforms using the word “Sphinx.” Discover how typographic features change across five type classifications.<br><br><strong>Use the drop-down menu to compare</strong> typefaces. Click an alignment guide to explore its definition, then test your knowledge with the anatomy flashcards.</p>
+      <div class="ctrl-bar">
+        <div class="tf-wrap">
+          <button type="button" class="tf-toggle" aria-expanded="false" aria-controls="tf-control"><span class="tf-text"><span class="tf-label">Historical Typeface Style</span><span class="tf-current" id="tf-current">Old Style — EB Garamond</span></span><span class="intro-chev" aria-hidden="true"></span></button>
+          <div class="clbl"><span>Historical Typeface Style</span></div>
+          <div class="select-with-tip" id="tf-control">
+          <select id="style-select" class="ssel" aria-label="Historical Typeface Style">
+            <option value="old">Old Style — EB Garamond</option>
+            <option value="trans">Transitional — Libre Baskerville</option>
+            <option value="modern">Modern — Bodoni Moda</option>
+            <option value="slab">Slab Serif — Arvo</option>
+            <option value="sans">Sans Serif — Inter</option>
+          </select>
+          <span class="tip" tabindex="0" aria-label="Help: Historical Typeface Style">?
+            <span class="tbub">Changes the historical typeface classification applied to "Sphinx" so you can compare serifs, stroke contrast, and x-heights.</span>
+          </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel stage">
+      <div class="svgbox">
+        <svg id="specimen-svg" viewBox="0 0 820 300" role="img" aria-label="Interactive letterform anatomy specimen for Sphinx">
+          <g id="layer-guides"></g>
+          <text id="specimen-text" x="449.4" y="205" text-anchor="middle" font-size="161.2" fill="#1E2025">Sphinx</text>
+          <g id="layer-hotspot"></g>
+        </svg>
+      </div>
+
+      <div class="gsec">
+        <button type="button" class="gd-toggle" aria-expanded="false" aria-controls="guide-btns guide-callout"><span class="gd-label">Horizontal Alignment Guides</span><span class="intro-chev" aria-hidden="true"></span></button>
+        <div class="clbl">Horizontal Alignment Guides (Click to View Definition)</div>
+        <div class="gbtns" id="guide-btns"></div>
+        <div id="guide-callout" class="gcall"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="col3-anatomy" class="col-stack">
+    <div class="panel dhdr">
+      <div class="dtop">
+        <span class="dbadge">Anatomy Flashcard</span>
+        <span class="dcnt" id="card-counter">Card 1 of 8</span>
+      </div>
+      <div class="scoreline"><strong id="anatomy-score" aria-live="polite"></strong><button class="bstp" id="reset-score">Reset score</button></div>
+      <p class="dsub">Locate the pulsing terracotta marker on <strong>"Sphinx"</strong>, test your answer below, and flip the card to reveal the definition.</p>
+    </div>
+
+    <div class="scene">
+      <div class="fcard" id="flashcard">
+        <div class="cface cfront">
+          <div>
+            <div class="ctag">Identify the Highlighted Feature</div>
+            <h2 class="cq" id="card-question">Loading...</h2>
+            <div class="clist" id="card-choices"></div>
+            <div class="fb" id="card-feedback" aria-live="polite"></div>
+          </div>
+          <div class="cctrl">
+            <button class="bstp" id="btn-prev" aria-label="Previous card">&larr; Prev</button>
+            <button class="bpri" id="btn-flip-front">Flip to Reveal Answer</button>
+            <button class="bstp" id="btn-next" aria-label="Next card">Next &rarr;</button>
+          </div>
+        </div>
+
+        <div class="cface cback">
+          <div>
+            <div class="ctag">Terminology &amp; Legibility</div>
+            <h2 class="aterm" id="answer-term">Term</h2>
+            <p class="adef" id="answer-def">Definition</p>
+            <div class="awhy" id="answer-why">Why it matters</div>
+          </div>
+          <div class="cctrl">
+            <button class="bstp" id="btn-prev-back" aria-label="Previous card">&larr; Prev</button>
+            <button class="bpri" id="btn-flip-back">Back to Question</button>
+            <button class="bstp" id="btn-next-back" aria-label="Next card">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="col2-class" class="col-stack" hidden>
+    <div class="panel">
+      <h1 class="stitle">Type Classifications</h1>
+      <button type="button" class="intro-toggle" aria-expanded="false" aria-controls="intro-class"><span>Tap to read instructions</span><span class="intro-chev" aria-hidden="true"></span></button>
+      <p class="lead" id="intro-class">Compare five historical type classifications using the word <strong>“Sphinx.”</strong> Explore how letterforms differ in structure, contrast, and serif design.<br><br><strong>Select a specimen</strong> to examine its distinguishing features, or choose <strong>Test Your Eye</strong> to practice identifying type classifications.</p>
+      <div class="ctrl-bar">
+        <div>
+          <div class="clbl"><span>Practice Identification</span></div>
+          <div class="eye-with-tip">
+            <button class="bteye" id="btn-test-eye" aria-pressed="false"><span>Test Your Eye</span></button>
+            <span class="tip" tabindex="0" aria-label="Help: Test Your Eye mode">?
+              <span class="tbub">Hides classification names so you can identify each specimen by its stress axis, stroke contrast, and serif form before revealing the answer.</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel class-rows-panel">
+      <button type="button" class="crow crow-toggle" id="class-picker" aria-expanded="false" aria-controls="class-rows"><span class="crow-lbl" id="class-picker-lbl">Old Style</span><span class="crow-spec" id="class-picker-spec">Sphinx</span><span class="intro-chev" aria-hidden="true"></span></button>
+      <div class="crows" id="class-rows"></div>
+    </div>
+  </section>
+
+  <section id="col3-class" class="col-stack" hidden>
+    <div class="panel dhdr">
+      <div class="dtop">
+        <span class="dbadge" id="class-badge">Visual Specimen Analysis</span>
+        <span class="dcnt" id="class-font-readout">EB Garamond</span>
+      </div>
+      <div id="class-score-wrap" hidden>
+        <div class="scoreline"><strong id="class-score" aria-live="polite"></strong><button class="bstp" id="reset-class-score">Reset score</button></div>
+      </div>
+      <p class="dsub" id="class-sub">Compare the stress axis and serif details.</p>
+    </div>
+
+    <div class="panel" id="class-inspector-panel">
+      <div>
+        <h2 class="aterm" id="insp-title">Old Style</h2>
+        <div class="vis-pair">
+          <div class="vis-box">
+            <svg id="svg-stress" viewBox="0 0 180 150" role="img" aria-label="Stress axis angle diagram"></svg>
+            <div class="vis-cap" id="cap-stress">Diagonal stress</div>
+          </div>
+          <div class="vis-box">
+            <svg id="svg-serif" viewBox="0 0 180 150" role="img" aria-label="Serif close-up at baseline"></svg>
+            <div class="vis-cap" id="cap-serif">Serif close-up at the baseline</div>
+          </div>
+        </div>
+        <button type="button" class="more-toggle" aria-expanded="false" aria-controls="dna-details"><span>More about this classification</span><span class="intro-chev" aria-hidden="true"></span></button>
+        <div id="dna-details"><div class="dna-kv">
+          <div class="dna-dt">Contrast</div>
+          <div id="dna-contrast"></div>
+          <div class="dna-dt">Serifs</div>
+          <div id="dna-serifs"></div>
+        </div>
+        <p class="adef" id="dna-desc"></p></div>
+      </div>
+
+      <div id="quiz-class-box" hidden>
+        <div class="ctag">Identify This Specimen</div>
+        <div class="clist" id="class-choices"></div>
+        <div class="fb" id="class-feedback" aria-live="polite"></div>
+        <button class="bpri" id="class-next">Next specimen</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="pfoot">
+  <div>
+    <strong>© 2026 Virag B. White</strong>
+    All rights reserved.
+  </div>
+</footer>
+
+<script>
+const WORD = 'Sphinx';
+
+/* Anatomy specimen sizing (Human Review Issue 2).
+   Each typeface has its own font size (FACES[...].size) chosen so all five capital
+   letters stand the same height (cap height 105.3 drawing units); x-heights keep their
+   natural differences. The word's ink is centered at SPEC_CX: the middle of the clear
+   space between the left guide labels (end at x=184.8) and the right guide labels
+   (start at x=714.0), leaving at least 20 units of clearance on each side. */
+const SPEC_CX = 449.4;
+
+const FACES = {
+  old: {
+    name: 'Old Style',
+    font: "'EB Garamond', Georgia, serif",
+    fontName: 'EB Garamond',
+    size: 161.2,
+    stress: -22,
+    stressText: "Diagonal stress",
+    pips: 2,
+    contrastText: 'Low to moderate',
+    serifText: "Bracketed, often with angled head serifs",
+    desc: "Inspired by Renaissance calligraphy, Old Style typefaces feature diagonal stress, moderate contrast, and softly bracketed serifs.",
+    y: { asc: 86, cap: 100, x: 144, base: 205, desc: 245 }
+  },
+  trans: {
+    name: 'Transitional',
+    font: "'Libre Baskerville', Georgia, serif",
+    fontName: 'Libre Baskerville',
+    size: 136.7,
+    stress: -8,
+    stressText: "Nearly vertical stress",
+    pips: 3,
+    contrastText: 'Moderate to high',
+    serifText: "Bracketed, typically sharper and flatter",
+    desc: "Developed in the 18th century, Transitional typefaces feature more upright stress, stronger contrast, and sharper serifs.",
+    y: { asc: 82, cap: 95, x: 130, base: 205, desc: 243 }
+  },
+  modern: {
+    name: 'Modern',
+    font: "'Bodoni Moda', Georgia, serif",
+    fontName: 'Bodoni Moda',
+    size: 140.4,
+    stress: 0,
+    stressText: "Vertical stress",
+    pips: 5,
+    contrastText: "High to extreme",
+    serifText: "Thin, unbracketed hairline serifs",
+    desc: "Modern typefaces feature vertical stress, dramatic thick-thin contrast, and delicate, unbracketed serifs.",
+    y: { asc: 84, cap: 97, x: 137, base: 205, desc: 241 }
+  },
+  slab: {
+    name: 'Slab Serif',
+    font: "'Arvo', Georgia, serif",
+    fontName: 'Arvo',
+    size: 142.2,
+    stress: 0,
+    stressText: "Vertical stress (illustrative)",
+    pips: 1,
+    contrastText: "Typically low, with relatively uniform strokes",
+    serifText: "Heavy, block-like serifs, either bracketed or unbracketed",
+    desc: "Popularized in 19th-century advertising, Slab Serif typefaces feature heavy serifs and often have relatively uniform strokes.",
+    y: { asc: 84, cap: 95, x: 129, base: 205, desc: 240 }
+  },
+  sans: {
+    name: 'Sans Serif',
+    font: "'Inter', system-ui, sans-serif",
+    fontName: 'Inter',
+    size: 144.7,
+    stress: 0,
+    stressText: "Minimal stroke contrast",
+    pips: 1,
+    contrastText: "Often low, but varies by design",
+    serifText: "None",
+    desc: "Sans Serif typefaces have no serifs. Their letterforms range from geometric to humanist designs, making them versatile for print and digital use.",
+    y: { asc: 83, cap: 95, x: 127, base: 205, desc: 239 }
+  }
+};
+
+const GUIDES = [
+  {
+    id: 'asc',
+    name: 'Ascender Line',
+    color: '#52B2C6',
+    def: "Marks the upper limit of lowercase ascenders, such as those in h, b, d, k, and l. In many traditional serif typefaces, ascenders extend slightly above the cap height."
+  },
+  {
+    id: 'cap',
+    name: 'Cap Height',
+    color: '#2A2D34',
+    def: "Marks the height of flat-topped uppercase letters, such as H and E. Comparing cap height to x-height helps reveal the proportions of a typeface."
+  },
+  {
+    id: 'x',
+    name: 'Meanline (X-Height)',
+    color: '#52B2C6',
+    def: "Marks the top of the main body of lowercase letters, measured from the baseline to the top of the lowercase x. A larger x-height can improve readability at small sizes."
+  },
+  {
+    id: 'base',
+    name: 'Baseline',
+    color: '#000000',
+    def: "The invisible horizontal line on which most letters rest. Consistent baseline alignment creates visual stability across a line of text."
+  },
+  {
+    id: 'desc',
+    name: 'Descender Line',
+    color: '#52B2C6',
+    def: "Marks the lower limit of lowercase descenders, such as those in p, g, y, and q. The distance between the ascender and descender lines helps define a typeface's vertical proportions."
+  }
+];
+
+/* Exact glyph coordinates tuned to "Sphinx" centered at x=410, y=205, font-size=152 */
+const CARDS = [
+  {
+    term: 'Ascender',
+    pos: {
+      old: { x: 374, y: 112 },
+      trans: { x: 365, y: 108 },
+      modern: { x: 368, y: 110 },
+      slab: { x: 362, y: 108 },
+      sans: { x: 364, y: 108 }
+    },
+    question: "Look at the vertical stroke of the lowercase “h” extending above the meanline. What is this feature called?",
+    choices: ['Ascender', 'Stem', 'Crossbar'],
+    def: "The portion of a lowercase letter, such as h, b, d, or k, that extends above the meanline (x-height).",
+    why: "Ascenders help distinguish letterforms and contribute to recognizable word shapes."
+  },
+  {
+    term: 'Counter',
+    pos: {
+      old: { x: 326, y: 175 },
+      trans: { x: 317, y: 172 },
+      modern: { x: 320, y: 174 },
+      slab: { x: 314, y: 172 },
+      sans: { x: 315, y: 172 }
+    },
+    question: "Look at the enclosed negative space inside the lowercase “p”. What is this space called?",
+    choices: ['Aperture', 'Counter', 'Bowl'],
+    def: "The fully or partially enclosed negative space within a letterform, such as o, p, b, or e.",
+    why: "Well-proportioned counters help letters remain recognizable at small sizes."
+  },
+  {
+    term: 'Descender',
+    pos: {
+      old: { x: 299, y: 230 },
+      trans: { x: 287, y: 228 },
+      modern: { x: 291, y: 228 },
+      slab: { x: 284, y: 228 },
+      sans: { x: 285, y: 226 }
+    },
+    question: "Observe the stroke of the lowercase “p” extending below the baseline. What is this feature called?",
+    choices: ['Tail', 'Descender', 'Terminal'],
+    def: "The portion of a lowercase letter, such as p, g, y, or q, that extends below the baseline.",
+    why: "Adequate line spacing (leading) prevents descenders from colliding with letters on the line below."
+  },
+  {
+    term: 'Bowl',
+    pos: {
+      old: { x: 348, y: 175 },
+      trans: { x: 343, y: 172 },
+      modern: { x: 345, y: 174 },
+      slab: { x: 340, y: 172 },
+      sans: { x: 341, y: 172 }
+    },
+    question: "Look at the curved stroke enclosing the counter of the lowercase “p”. What is this stroke called?",
+    choices: ['Bowl', 'Spine', 'Shoulder'],
+    def: "A curved stroke that encloses or partially encloses a counter, as seen in letters such as p, b, d, and o.",
+    why: "The shape and contrast of a bowl help reveal a typeface's style and stroke characteristics."
+  },
+  {
+    term: 'Serif',
+    pos: {
+      old: { x: 374, y: 204 },
+      trans: { x: 365, y: 204 },
+      modern: { x: 368, y: 204 },
+      slab: { x: 362, y: 204 },
+      sans: { x: 364, y: 204 }
+    },
+    question: "Look at the small finishing stroke at the base of the lowercase “h”. What is this feature called?",
+    choices: ['Bracket', 'Serif', 'Finial'],
+    def: "A small finishing stroke or projection at the end of a letter's main stroke. Sans serif typefaces do not have serifs.",
+    why: "Serif shapes help distinguish type classifications and communicate historical style."
+  },
+  {
+    term: 'Tittle',
+    pos: {
+      old: { x: 444, y: 112 },
+      trans: { x: 445, y: 106 },
+      modern: { x: 445, y: 108 },
+      slab: { x: 445, y: 105 },
+      sans: { x: 445, y: 104 }
+    },
+    question: "Look at the small dot above the lowercase “i”. What is its typographic name?",
+    choices: ['Ear', 'Tittle', 'Apex'],
+    def: "The small dot or mark above the lowercase letters i and j.",
+    why: "Its shape, whether round, square, or another form, contributes to the typeface's visual identity."
+  },
+  {
+    term: 'Crossing',
+    pos: {
+      old: { x: 564, y: 175 },
+      trans: { x: 572, y: 172 },
+      modern: { x: 569, y: 174 },
+      slab: { x: 575, y: 172 },
+      sans: { x: 574, y: 172 }
+    },
+    question: "Look at the point where the two diagonal strokes of the lowercase “x” intersect. What is this feature called?",
+    choices: ['Crossbar', 'Crossing', 'Crotch'],
+    def: "The point where two strokes intersect, as seen in the lowercase “x”.",
+    why: "The design of a crossing affects the balance and clarity of a letterform, particularly at small sizes."
+  },
+  {
+    term: 'Spine',
+    pos: {
+      old: { x: 248, y: 154 },
+      trans: { x: 238, y: 152 },
+      modern: { x: 242, y: 153 },
+      slab: { x: 236, y: 152 },
+      sans: { x: 237, y: 152 }
+    },
+    question: "Observe the main curved stroke forming the capital “S”. What is this feature called?",
+    choices: ['Spine', 'Shoulder', 'Swash'],
+    def: "The main curved stroke forming the central structure of the uppercase or lowercase S.",
+    why: "The balance between the upper and lower curves contributes to the letter's visual harmony."
+  }
+];
+
+let state = {
+  view: 'anatomy',
+  face: 'old',
+  selectedGuideId: null,
+  cardIndex: 0,
+  flipped: false,
+  selectedChoice: null,
+  activeClassKey: 'old',
+  testEye: false,
+  classChoice: null,
+  scores: {},
+  responses: {},
+  order: [],
+  quizIndex: 0,
+  classScores: {}
+};
+
+/* Navigation Switching */
+const tabA = document.getElementById('tab-anatomy');
+const tabC = document.getElementById('tab-class');
+const col2A = document.getElementById('col2-anatomy');
+const col3A = document.getElementById('col3-anatomy');
+const col2C = document.getElementById('col2-class');
+const col3C = document.getElementById('col3-class');
+
+function switchView(v) {
+  state.view = v;
+  const isA = v === 'anatomy';
+  tabA.setAttribute('aria-selected', isA);
+  tabC.setAttribute('aria-selected', !isA);
+  col2A.hidden = !isA;
+  col3A.hidden = !isA;
+  col2C.hidden = isA;
+  col3C.hidden = isA;
+  renderAll();
+}
+
+tabA.addEventListener('click', () => switchView('anatomy'));
+
+/* Header click (or Enter / Space): replay the page-load entrance. Nothing else changes.
+   Under reduced motion the CSS keeps the animations off, so nothing plays. */
+const rail = document.querySelector('.side');
+document.getElementById('brand-replay').addEventListener('click', () => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  rail.classList.add('tl-replay');
+  void rail.offsetWidth; // apply the removal before restoring, so the animations restart
+  rail.classList.remove('tl-replay');
+});
+tabC.addEventListener('click', () => switchView('class'));
+
+/* Phone menu button (Mobile Stage 1): shows or hides the study-view buttons. Choosing a
+   view closes the menu; if the keyboard was inside the menu, focus returns to the button.
+   On desktop and tablet the button is hidden and the class has no effect. */
+/* Phone alignment-guide disclosure (Anatomy): open/close; collapses when the flashcard changes
+   (Prev / Next on either face, or a new typeface, which restarts the cards). */
+const gdToggle = document.querySelector('.gd-toggle');
+function setGuidesOpen(open) {
+  gdToggle.setAttribute('aria-expanded', open);
+  gdToggle.closest('.gsec').classList.toggle('gd-open', open);
+}
+gdToggle.addEventListener('click', () => setGuidesOpen(gdToggle.getAttribute('aria-expanded') !== 'true'));
+for (const id of ['btn-prev', 'btn-next', 'btn-prev-back', 'btn-next-back', 'style-select'])
+  document.getElementById(id).addEventListener(id === 'style-select' ? 'change' : 'click', () => setGuidesOpen(false));
+
+/* Phone typeface disclosure (Anatomy): open/close, and keep the secondary label in sync. */
+const tfToggle = document.querySelector('.tf-toggle');
+tfToggle.addEventListener('click', () => {
+  const open = tfToggle.getAttribute('aria-expanded') !== 'true';
+  tfToggle.setAttribute('aria-expanded', open);
+  tfToggle.closest('.tf-wrap').classList.toggle('tf-open', open);
+});
+document.getElementById('style-select').addEventListener('change', (e) => {
+  document.getElementById('tf-current').textContent = e.target.selectedOptions[0].textContent;
+});
+
+/* Phone classification details: show or hide the contrast, serif and description text. */
+document.querySelector('.more-toggle').addEventListener('click', () => {
+  setMoreOpen(!document.getElementById('col3-class').classList.contains('more-open'));
+});
+
+/* Phone classification picker: open/close, and close after a choice (the row's own handler
+   has already updated the specimen and details). Keyboard focus returns to the picker. */
+document.getElementById('class-picker').addEventListener('click', () => {
+  setClassPickerOpen(!document.getElementById('col2-class').classList.contains('picker-open'));
+});
+document.getElementById('class-rows').addEventListener('click', (e) => {
+  if (state.testEye || !document.getElementById('col2-class').classList.contains('picker-open')) return;
+  const picker = document.getElementById('class-picker');
+  setClassPickerOpen(false);
+  if (getComputedStyle(picker).display !== 'none' && e.detail === 0) picker.focus();
+});
+
+/* Phone instructions (Mobile Stage 2): each button shows or hides its intro paragraph. */
+for (const btn of document.querySelectorAll('.intro-toggle')) btn.addEventListener('click', () => {
+  const open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', open);
+  btn.closest('.panel').classList.toggle('intro-open', open);
+});
+
+const navToggle = document.getElementById('nav-toggle');
+function setNavOpen(open) {
+  rail.classList.toggle('nav-open', open);
+  navToggle.setAttribute('aria-expanded', open);
+}
+navToggle.addEventListener('click', () => setNavOpen(!rail.classList.contains('nav-open')));
+/* iOS Safari only shows :active pressed styles on touch when a touch listener exists. */
+document.addEventListener('touchstart', () => {}, { passive: true });
+for (const tab of [tabA, tabC]) tab.addEventListener('click', () => {
+  if (!rail.classList.contains('nav-open')) return;
+  const hadFocus = document.activeElement === tab;
+  setNavOpen(false);
+  if (hadFocus && getComputedStyle(navToggle).display !== 'none') navToggle.focus();
+});
+
+/* Style Dropdown */
+document.getElementById('style-select').addEventListener('change', (e) => {
+  state.face = e.target.value;
+  state.cardIndex = 0;
+  state.flipped = false;
+  restoreChoice();
+  renderCard();
+  renderAnatomyStage();
+});
+
+/* Dropdown focus (Phase 5.2): Chrome treats a select as keyboard-focused even after a mouse click.
+   Mark pointer focus so the CSS can hide the focus ring; any key press or leaving the dropdown clears the mark. */
+const styleSelect = document.getElementById('style-select');
+styleSelect.addEventListener('pointerdown', () => styleSelect.dataset.pointerFocus = '');
+styleSelect.addEventListener('keydown',     () => delete styleSelect.dataset.pointerFocus);
+styleSelect.addEventListener('blur',        () => delete styleSelect.dataset.pointerFocus);
+
+/* Metric Lines: All Lines Always Visible; Clicking Selects Definition Only */
+/* Keyboard focus across redraws (accessibility fix, Issue B).
+   Answer and guide buttons are rebuilt on every choice, which used to drop keyboard focus to
+   the top of the page. Each rebuilt button carries a stable data attribute (its guide id or
+   answer text). Before a redraw we note which one had focus; afterwards we focus its new copy,
+   but only if it exists, is visible, enabled and not inside an inert (hidden) card face.
+   preventScroll keeps the page still. Mouse and touch behave as before: a pointer-focused
+   button simply stays focused, and browsers show no focus ring for it. */
+function focusedKey(container, attr) {
+  const el = document.activeElement;
+  return el && container.contains(el) ? el.getAttribute(attr) : null;
+}
+function restoreFocus(container, attr, key) {
+  if (key === null) return;
+  const el = [...container.querySelectorAll('[' + attr + ']')].find(b => b.getAttribute(attr) === key);
+  if (el && !el.disabled && el.getClientRects().length && !el.closest('[inert]')) el.focus({ preventScroll: true });
+}
+
+function renderGuides() {
+  const wrap = document.getElementById('guide-btns');
+  const callout = document.getElementById('guide-callout');
+  const focusGuide = focusedKey(wrap, 'data-guide');
+  wrap.innerHTML = '';
+
+  GUIDES.forEach(g => {
+    const isSelected = state.selectedGuideId === g.id;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'gbtn';
+    btn.dataset.guide = g.id;
+    btn.setAttribute('aria-pressed', isSelected);
+    btn.innerHTML = `<span class="sw" style="background:${g.color}"></span>${g.name}`;
+    btn.addEventListener('click', () => {
+      state.selectedGuideId = g.id;
+      renderGuides();
+      renderAnatomyStage();
+    });
+    wrap.appendChild(btn);
+  });
+  restoreFocus(wrap, 'data-guide', focusGuide);
+
+  const active = GUIDES.find(g => g.id === state.selectedGuideId);
+  if (!active) { callout.textContent = "Select a metric line to view its definition."; return; }
+  callout.innerHTML = `
+    <div class="ghead">${active.name}</div>
+    <div>${active.def}</div>
+  `;
+}
+
+/* Anatomy Stage: All Metric Lines Persistent + Single Animated Terracotta Dot Only */
+function renderAnatomyStage() {
+  const f = FACES[state.face];
+  const spec = document.getElementById('specimen-text');
+  spec.textContent = WORD;
+  spec.style.fontFamily = f.font;
+  /* Per-typeface size; center the word's visible ink (not its letter spacing) at SPEC_CX. */
+  spec.setAttribute('font-size', f.size);
+  ctx.font = f.size + 'px ' + f.font; ctx.textAlign = 'center';
+  const ink = ctx.measureText(WORD);
+  spec.setAttribute('x', (SPEC_CX - (ink.actualBoundingBoxRight - ink.actualBoundingBoxLeft) / 2).toFixed(2));
+
+  const metrics = measureMetrics(spec, f);
+  const gl = document.getElementById('layer-guides');
+  gl.innerHTML = '';
+  /* Draw the selected guide last so it sits on top. Some faces (e.g. Bodoni Moda, Inter)
+     have ascenders exactly at cap height, so those two guides share one position. */
+  [...GUIDES].sort((a, b) => (a.id === state.selectedGuideId) - (b.id === state.selectedGuideId)).forEach(g => {
+    const y = metrics[g.id];
+    const color = state.selectedGuideId === g.id ? "#D66244" : g.color;
+    const isBase = g.id === 'base';
+    gl.innerHTML += `
+      <line x1="44" y1="${y}" x2="790" y2="${y}"
+            stroke="${color}"
+            stroke-width="${isBase ? 2 : 1.25}"
+            stroke-dasharray="${isBase ? 'none' : '5 4'}" />
+      <text x="${['asc','x','desc'].includes(g.id) ? 48 : 786}" y="${y}" dy="${g.id === 'cap' ? '1.2em' : '-0.45em'}"
+            text-anchor="${['asc','x','desc'].includes(g.id) ? 'start' : 'end'}"
+            font-family="'JetBrains Mono', monospace"
+            font-size="12" font-weight="700" fill="${color}"
+            stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round" paint-order="stroke">
+        ${g.name.toUpperCase()}
+      </text>
+    `;
+  });
+
+  /* Single Animated Terracotta Dot for Active Card Only */
+  const card = activeCards()[state.cardIndex];
+  const pt = locateFeature(spec, card.term);
+  const hl = document.getElementById('layer-hotspot');
+  hl.innerHTML = `
+    <circle cx="${pt.x}" cy="${pt.y}" r="10" fill="none" stroke="#D66244" stroke-width="2" class="hpulse"></circle>
+    <circle cx="${pt.x}" cy="${pt.y}" r="8.5" fill="#D66244" stroke="#FFFFFF" stroke-width="2.2"></circle>
+  `;
+}
+
+/* Anatomy 3D Flip Flashcard */
+function renderCard() {
+  const card = activeCards()[state.cardIndex];
+  document.getElementById('flashcard').classList.toggle('flipped', state.flipped);
+  /* Phase 5.5: only the visible face can be reached by keyboard or screen reader; focus follows the flip. */
+  const shown  = document.querySelector(state.flipped ? '.cback' : '.cfront');
+  const hidden = document.querySelector(state.flipped ? '.cfront' : '.cback');
+  const from = document.activeElement;
+  shown.inert = false; hidden.inert = true;
+  if (hidden.contains(from)) {
+    const i = [...hidden.querySelectorAll('.cctrl button')].indexOf(from);
+    shown.querySelectorAll('.cctrl button')[i < 0 ? 1 : i].focus();
+  }
+  document.getElementById('card-counter').textContent = `Card ${state.cardIndex + 1} of ${activeCards().length}`;
+  document.getElementById('card-question').textContent = card.question;
+
+  const cw = document.getElementById('card-choices');
+  const fb = document.getElementById('card-feedback');
+  const focusChoice = focusedKey(cw, 'data-choice');
+  cw.innerHTML = '';
+  fb.textContent = '';
+  fb.className = 'fb';
+
+  card.choices.forEach(ch => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'cbtn';
+    b.dataset.choice = ch;
+    b.textContent = ch;
+    if (state.selectedChoice === ch) {
+      if (ch === card.term) {
+        b.classList.add('ok');
+        fb.classList.add('ok');
+        fb.textContent = 'Correct! Flip the card to see the full explanation.';
+      } else {
+        b.classList.add('no');
+        fb.classList.add('no');
+        fb.textContent = 'Not quite — try again or flip to reveal.';
+      }
+    }
+    b.addEventListener('click', () => {
+      const key = scoreKey();
+      if (!(key in state.scores)) state.scores[key] = ch === card.term;
+      state.responses[key] = ch;
+      state.selectedChoice = ch;
+      renderCard();
+    });
+    cw.appendChild(b);
+  });
+  restoreFocus(cw, 'data-choice', focusChoice);
+
+  updateScore();
+  document.getElementById('answer-term').textContent = card.term;
+  document.getElementById('answer-def').textContent = card.def;
+  document.getElementById('answer-why').innerHTML = `<strong>Why It Matters:</strong> ${card.why}`;
+}
+
+function stepCard(delta) {
+  const count = activeCards().length;
+  state.cardIndex = (state.cardIndex + delta + count) % count;
+  state.flipped = false;
+  restoreChoice();
+  renderCard();
+  renderAnatomyStage();
+}
+
+document.getElementById('btn-flip-front').addEventListener('click', () => { if (!(scoreKey() in state.scores)) state.scores[scoreKey()] = false; state.flipped = true; renderCard(); });
+document.getElementById('btn-flip-back').addEventListener('click', () => { state.flipped = false; renderCard(); });
+document.getElementById('btn-prev').addEventListener('click', () => stepCard(-1));
+document.getElementById('btn-next').addEventListener('click', () => stepCard(1));
+document.getElementById('btn-prev-back').addEventListener('click', () => stepCard(-1));
+document.getElementById('btn-next-back').addEventListener('click', () => stepCard(1));
+
+/* View 02: Type Classifications (3-Column + Visual Diagrams + Test Your Eye) */
+const btnTestEye = document.getElementById('btn-test-eye');
+btnTestEye.addEventListener('click', () => {
+  state.testEye = !state.testEye;
+  state.classChoice = null;
+  if (state.testEye) { state.classScores = {}; state.order = shuffle(Object.keys(FACES)); state.quizIndex = 0; state.activeClassKey = state.order[0]; }
+  btnTestEye.setAttribute('aria-pressed', state.testEye);
+  btnTestEye.querySelector('span').textContent = state.testEye ? 'Exit Test Your Eye' : 'Test Your Eye';
+  renderClassView();
+});
+
+function renderStressAndSerifSVGs(key, f) {
+  const stressSvg = document.getElementById('svg-stress');
+  const serifSvg = document.getElementById('svg-serif');
+
+  /* Left Box: Lowercase 'o' + Stress Axis Line */
+  stressSvg.innerHTML = `
+    <text x="90" y="114" text-anchor="middle" font-family="${f.font}" font-size="132" fill="#2A2D34">o</text>
+    <g transform="rotate(${f.stress} 90 78)">
+      <line x1="90" y1="14" x2="90" y2="142" stroke="#D66244" stroke-width="2" />
+    </g>
+  `;
+
+  /* Right Box: Giant Serif Foot Close-up at Baseline */
+  let detailMarkup = '';
+  if (key === 'old') {
+    detailMarkup = `<path d="M74 14 H102 V108 Q102 122 124 125 V132 H52 V125 Q74 122 74 108 Z" fill="#2A2D34"/>`;
+  } else if (key === 'trans') {
+    detailMarkup = `<path d="M75 14 H101 V114 Q101 124 126 126 V132 H50 V126 Q75 124 75 114 Z" fill="#2A2D34"/>`;
+  } else if (key === 'modern') {
+    detailMarkup = `<path d="M75 14 H101 V129 H132 V132 H44 V129 H75 Z" fill="#2A2D34"/>`;
+  } else if (key === 'slab') {
+    detailMarkup = `<path d="M73 14 H103 V112 H130 V132 H46 V112 H73 Z" fill="#2A2D34"/>`;
+  } else {
+    detailMarkup = `<rect x="74" y="14" width="28" height="118" fill="#2A2D34"/>`;
+  }
+
+  serifSvg.innerHTML = `
+    ${detailMarkup}
+    <line x1="12" y1="132" x2="168" y2="132" stroke="#D66244" stroke-width="1.75" />
+  `;
+}
+
+function renderClassView() {
+  const rowsWrap = document.getElementById('class-rows');
+  rowsWrap.innerHTML = '';
+
+  const keys = Object.keys(FACES);
+  (state.testEye ? [state.activeClassKey] : keys).forEach((k, idx) => {
+    const f = FACES[k];
+    const isSelected = state.activeClassKey === k;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'crow';
+    btn.setAttribute('aria-pressed', isSelected);
+
+    const rowLabel = (state.testEye && state.classChoice !== f.name)
+      ? `Specimen ${state.quizIndex + 1} of ${state.order.length}`
+      : f.name;
+
+    btn.innerHTML = `
+      <span class="crow-lbl">${rowLabel}</span>
+      <span class="crow-spec" style="font-family:${f.font}">${WORD}</span>
+    `;
+
+    if (state.testEye) { btn.disabled = true; btn.classList.add("quiz-specimen"); }
+    btn.addEventListener('click', () => {
+      state.activeClassKey = k;
+      state.classChoice = null;
+      renderClassView();
+    });
+
+    rowsWrap.appendChild(btn);
+  });
+
+  const activeFace = FACES[state.activeClassKey];
+  const hideIdentity = state.testEye && state.classChoice !== activeFace.name;
+  document.getElementById("dna-details").hidden = hideIdentity;
+  document.getElementById("class-next").hidden = !state.testEye;
+
+  document.getElementById('class-badge').textContent = state.testEye ? 'Test Your Eye Mode' : 'Visual Specimen Analysis';
+  document.getElementById('class-font-readout').textContent = hideIdentity ? 'Hidden Specimen' : activeFace.fontName;
+  document.getElementById('insp-title').textContent = hideIdentity ? 'Which Classification Is This?' : activeFace.name;
+  document.getElementById('cap-stress').textContent = hideIdentity ? "Inspect the stress axis" : activeFace.stressText;
+  /* Sans Serif has no serif, so its diagram is captioned as a stroke terminal. */
+  const serifCap = state.activeClassKey === 'sans' ? 'Stroke terminal at the baseline' : 'Serif close-up at the baseline';
+  document.getElementById('cap-serif').textContent = serifCap;
+  document.getElementById('svg-serif').setAttribute('aria-label', state.activeClassKey === 'sans' ? 'Stroke terminal at baseline' : 'Serif close-up at baseline');
+
+  renderStressAndSerifSVGs(state.activeClassKey, activeFace);
+
+  let pipsHtml = '<span class="pips">';
+  for (let i = 1; i <= 5; i++) {
+    pipsHtml += `<i class="${i <= activeFace.pips ? 'f' : ''}"></i>`;
+  }
+  pipsHtml += '</span>';
+
+  document.getElementById('dna-contrast').innerHTML = `${pipsHtml}${activeFace.contrastText}`;
+  document.getElementById('dna-serifs').textContent = activeFace.serifText;
+  document.getElementById('dna-desc').textContent = activeFace.desc;
+
+  document.getElementById('class-score-wrap').hidden = !state.testEye;
+  document.getElementById('col3-class').classList.toggle('quiz-active', state.testEye);
+  const quizBox = document.getElementById('quiz-class-box');
+  const choicesWrap = document.getElementById('class-choices');
+  const fb = document.getElementById('class-feedback');
+
+  if (state.testEye) {
+    document.getElementById("class-next").textContent = state.quizIndex === state.order.length - 1 ? "Shuffle & start again" : "Next specimen";
+    /* Next specimen stays disabled until the current specimen is identified correctly. */
+    document.getElementById("class-next").disabled = state.classChoice !== activeFace.name;
+    quizBox.hidden = false;
+    const results = Object.values(state.classScores);
+    document.getElementById("class-score").textContent = `First-try score: ${results.filter(Boolean).length} / ${keys.length} • ${results.length} attempted`;
+    const focusAnswer = focusedKey(choicesWrap, 'data-choice');
+    choicesWrap.innerHTML = '';
+    fb.textContent = '';
+  fb.className = 'fb';
+
+    keys.forEach(k => {
+      const optionName = FACES[k].name;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cbtn';
+      b.dataset.choice = optionName;
+      b.textContent = optionName;
+
+      if (state.classChoice === optionName) {
+        if (optionName === activeFace.name) {
+          b.classList.add('ok');
+        fb.classList.add('ok');
+          fb.textContent = `Correct! This is ${activeFace.name} (${activeFace.fontName}).`;
+        } else {
+          b.classList.add('no');
+        fb.classList.add('no');
+          fb.textContent = 'Not quite. Compare the stress axis and serif details, then try again.';
+        }
+      }
+
+      b.addEventListener('click', () => {
+        if (!(state.activeClassKey in state.classScores)) state.classScores[state.activeClassKey] = optionName === activeFace.name;
+        state.classChoice = optionName;
+        renderClassView();
+      });
+
+      choicesWrap.appendChild(b);
+    });
+    restoreFocus(choicesWrap, 'data-choice', focusAnswer);
+  } else {
+    quizBox.hidden = true;
+  }
+  syncClassPicker();
+}
+
+/* Phone classification picker (Mobile Stage 2 refinement): shows the selected classification
+   and reveals the five existing specimen rows on demand. Only used on phones in the regular
+   view; in Test Your Eye the picker is hidden and the quiz specimen shows as before. */
+/* Phone "More about this classification" (regular view and Test Your Eye): collapses again
+   whenever a different classification or quiz specimen is shown, or the mode changes. */
+let moreKey = null;
+function setMoreOpen(open) {
+  document.getElementById('col3-class').classList.toggle('more-open', open);
+  document.querySelector('.more-toggle').setAttribute('aria-expanded', open);
+}
+function syncClassPicker() {
+  const view = state.activeClassKey + '|' + state.testEye + '|' + state.quizIndex;
+  if (view !== moreKey) { moreKey = view; setMoreOpen(false); }
+  document.querySelector('.more-toggle').hidden = document.getElementById('dna-details').hidden;
+  const picker = document.getElementById('class-picker'), col = document.getElementById('col2-class');
+  const f = FACES[state.activeClassKey];
+  document.getElementById('class-picker-lbl').textContent = f.name;
+  const spec = document.getElementById('class-picker-spec'); spec.style.fontFamily = f.font;
+  picker.setAttribute('aria-label', 'Classification: ' + f.name + '. Show all five specimens');
+  col.classList.toggle('tye-on', state.testEye);
+  if (state.testEye) setClassPickerOpen(false);
+}
+function setClassPickerOpen(open) {
+  document.getElementById('col2-class').classList.toggle('picker-open', open);
+  document.getElementById('class-picker').setAttribute('aria-expanded', open);
+}
+
+
+function activeCards() { return CARDS.filter(c => state.face !== 'sans' || c.term !== 'Serif'); }
+function scoreKey() { return state.face + ':' + activeCards()[state.cardIndex].term; }
+function restoreChoice() { state.selectedChoice = state.responses[scoreKey()] || null; }
+function updateScore() {
+  const results = Object.entries(state.scores).filter(([k]) => k.startsWith(state.face + ':')).map(([,v]) => v);
+  document.getElementById('anatomy-score').textContent = `First-try score: ${results.filter(Boolean).length} / ${activeCards().length} • ${results.length} attempted`;
+}
+document.getElementById('reset-score').onclick = () => {
+  for (const obj of [state.scores,state.responses]) for (const k of Object.keys(obj)) if (k.startsWith(state.face + ':')) delete obj[k];
+  state.selectedChoice = null; state.flipped = false; renderCard();
+};
+function shuffle(a) { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]];} return a; }
+document.getElementById("reset-class-score").onclick = () => {
+  state.classScores = {}; state.order = shuffle(Object.keys(FACES)); state.quizIndex = 0;
+  state.activeClassKey = state.order[0]; state.classChoice = null; renderClassView();
+};
+document.getElementById('class-next').onclick = () => {
+  if (++state.quizIndex >= state.order.length) { state.classScores = {}; state.order = shuffle(Object.keys(FACES)); state.quizIndex=0; }
+  state.activeClassKey = state.order[state.quizIndex]; state.classChoice=null; renderClassView();
+  /* The button is now disabled and has dropped focus; continue from the first answer of the new specimen. */
+  document.querySelector('#class-choices .cbtn').focus();
+};
+const canvas = document.createElement('canvas'); canvas.width=820; canvas.height=300;
+const ctx=canvas.getContext('2d', {willReadFrequently:true});
+function measureMetrics(spec,f) {
+  ctx.font = f.size + 'px ' + f.font;
+  const m = ch => ctx.measureText(ch);
+  return {asc:205-m('h').actualBoundingBoxAscent,cap:205-m('H').actualBoundingBoxAscent,x:205-m('x').actualBoundingBoxAscent,base:205,desc:205+m('p').actualBoundingBoxDescent};
+}
+function locateFeature(spec,term) {
+  const idx = {'Ascender':2,'Counter':1,'Descender':1,'Bowl':1,'Serif':2,'Tittle':3,'Crossing':5,'Spine':0}[term];
+  const start=spec.getStartPositionOfChar(idx), end=spec.getEndPositionOfChar(idx);
+  ctx.clearRect(0,0,820,300); ctx.font=FACES[state.face].size+'px '+FACES[state.face].font; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
+  ctx.fillText(WORD[idx],start.x,start.y);
+  const data=ctx.getImageData(0,0,820,300).data;
+  const ink=(x,y)=> x>=0&&x<820&&y>=0&&y<300&&data[(y*820+x)*4+3]>100;
+  let pts=[]; for(let y=25;y<290;y++)for(let x=Math.max(0,Math.floor(start.x)-12);x<Math.min(820,end.x+12);x++)if(ink(x,y))pts.push({x,y});
+  if(!pts.length)return {x:(start.x+end.x)/2,y:150};
+  const minY=Math.min(...pts.map(p=>p.y)),maxY=Math.max(...pts.map(p=>p.y));
+  const minX=Math.min(...pts.map(p=>p.x)),maxX=Math.max(...pts.map(p=>p.x));
+  const midX=(minX+maxX)/2,midY=(minY+maxY)/2;
+  let tx=midX,ty=midY;
+  if(term==='Ascender'){tx=minX+5;ty=minY+(205-minY)*.20;}
+  if(term==='Descender'){tx=minX+8;ty=(205+maxY)/2;}
+  if(term==='Bowl'||term==='Counter'){
+    ty=(minY+205)/2; const y=Math.round(ty); const runs=[]; let first=null;
+    for(let x=minX;x<=maxX+1;x++){if(ink(x,y)&&first===null)first=x; if(!ink(x,y)&&first!==null){runs.push([first,x-1]);first=null;}}
+    if(runs.length>=2){const a=runs[0],b=runs[runs.length-1]; if(term==='Counter')return {x:(a[1]+b[0])/2,y}; tx=(b[0]+b[1])/2;}
+    else tx=maxX-5;
+  }
+  if(term==='Serif'){tx=minX+2;ty=203;}
+  if(term==='Tittle'){const top=pts.filter(p=>p.y<minY+(205-minY)*.20); return {x:top.reduce((a,p)=>a+p.x,0)/top.length,y:top.reduce((a,p)=>a+p.y,0)/top.length};}
+  if(term==='Spine')ty=(minY+205)/2;
+  return pts.reduce((a,b)=>((b.x-tx)**2+(b.y-ty)**2 < (a.x-tx)**2+(a.y-ty)**2 ? b:a));
+}
+
+function renderAll() {
+  renderGuides();
+  if (state.view === "anatomy") renderAnatomyStage();
+  renderCard();
+  renderClassView();
+}
+
+renderAll();
+if (document.fonts) { document.fonts.ready.then(() => { if(state.view === "anatomy") renderAnatomyStage(); }); document.fonts.addEventListener("loadingdone", () => {if(state.view === "anatomy") renderAnatomyStage();}); }
+</script>
+</body>
+</html>
