@@ -801,7 +801,8 @@ button.kbrand {
 }
 
 /* v1.1 completion button ("Shuffle & Start Again" in both activities): darker cyan,
-   same reversed white typography. Disabled keeps the shared dimming with no hover change. */
+   same reversed white typography. It is never disabled today; if it ever is, the rule below
+   keeps the shared dimming with no hover change. */
 .bpri.bdone {
   background: var(--cdone);
   border-color: var(--cdone);
@@ -817,8 +818,9 @@ button.kbrand {
   border-color: var(--cdone);
 }
 
-/* v1.1 Anatomy completion block: shown on both card faces once every card for the current
-   typeface has a first-try result; the cards stay reviewable with Prev / Next. */
+/* v1.1 completion panel (Anatomy, on both card faces, and Test Your Eye): shown once every
+   card or specimen has a first-try result. In Anatomy, Prev / Next are then disabled and
+   Flip stays active, so the current card's explanation can still be read. */
 .cdone {
   margin-top: 12px;
   padding: 12px 14px;
@@ -1383,7 +1385,7 @@ button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
     <div class="panel dhdr">
       <div class="dtop">
         <span class="dbadge">Anatomy Flashcard</span>
-        <span class="dcnt" id="card-counter">Card 1 of 8</span>
+        <span class="dcnt" id="card-counter"></span>
       </div>
       <div class="scoreline"><strong id="anatomy-score" aria-live="polite"></strong><button class="bstp" id="reset-score">Reset score</button></div>
       <p class="dsub">Locate the pulsing terracotta marker on <strong>"Sphinx"</strong>, test your answer below, and flip the card to reveal the definition.</p>
@@ -1640,7 +1642,7 @@ const CARDS = [
       sans: { x: 364, y: 108 }
     },
     question: "Look at the vertical stroke of the lowercase “h” extending above the meanline. What is this feature called?",
-    choices: ['Ascender', 'Stem', 'Crossbar'],
+    choices: ['Ascender', 'Arm', 'Crossbar'],
     def: "The portion of a lowercase letter, such as h, b, d, or k, that extends above the meanline (x-height).",
     why: "Ascenders help distinguish letterforms and contribute to recognizable word shapes."
   },
@@ -1668,7 +1670,7 @@ const CARDS = [
       sans: { x: 285, y: 226 }
     },
     question: "Observe the stroke of the lowercase “p” extending below the baseline. What is this feature called?",
-    choices: ['Tail', 'Descender', 'Terminal'],
+    choices: ['Tail', 'Descender', 'Loop'],
     def: "The portion of a lowercase letter, such as p, g, y, or q, that extends below the baseline.",
     why: "Adequate line spacing (leading) prevents descenders from colliding with letters on the line below."
   },
@@ -1682,12 +1684,13 @@ const CARDS = [
       sans: { x: 341, y: 172 }
     },
     question: "Look at the curved stroke enclosing the counter of the lowercase “p”. What is this stroke called?",
-    choices: ['Bowl', 'Spine', 'Shoulder'],
+    choices: ['Bowl', 'Spine', 'Eye'],
     def: "A curved stroke that encloses or partially encloses a counter, as seen in letters such as p, b, d, and o.",
     why: "The shape and contrast of a bowl help reveal a typeface's style and stroke characteristics."
   },
   {
     term: 'Serif',
+    faces: ['old', 'trans', 'modern', 'slab'], /* Sans Serif has no serifs */
     pos: {
       old: { x: 374, y: 204 },
       trans: { x: 365, y: 204 },
@@ -1741,6 +1744,43 @@ const CARDS = [
     choices: ['Spine', 'Shoulder', 'Swash'],
     def: "The main curved stroke forming the central structure of the uppercase or lowercase S.",
     why: "The balance between the upper and lower curves contributes to the letter's visual harmony."
+  },
+  /* v1.1 (Issue #2): four added features. Markers are placed by locateFeature() from the
+     rendered glyphs. "faces" lists the typefaces where the feature is clearly present in
+     "Sphinx"; a card without "faces" appears for all five. */
+  {
+    term: 'Stem',
+    question: "Look at the main vertical stroke of the lowercase “i”. What is this stroke called?",
+    choices: ['Stem', 'Spine', 'Arm'],
+    def: "The main vertical stroke of a letter, such as the upright stroke in i, h, l, or p.",
+    why: "Stem thickness sets much of a typeface's weight, and the contrast between stems and thinner strokes helps reveal its classification."
+  },
+  {
+    term: 'Shoulder',
+    question: "Look at the curved stroke arching from the stem of the lowercase “h” into its right leg. What is this feature called?",
+    choices: ['Shoulder', 'Bowl', 'Ear'],
+    def: "The curved stroke that arches away from a stem, as in the lowercase h, n, and m.",
+    why: "The shape of the shoulder, and how thin it becomes where it meets the stem, affects the rhythm and openness of lowercase text."
+  },
+  {
+    term: 'Terminal',
+    /* Only where the S ends without a serif: EB Garamond (flared) and Inter (flat cut).
+       Libre Baskerville and Bodoni Moda end the S in barb serifs, Arvo in slab serifs. */
+    faces: ['old', 'sans'],
+    question: "Look at the end of the upper curve of the capital “S”. This stroke finishes without a serif. What is this ending called?",
+    choices: ['Terminal', 'Serif', 'Spur'],
+    def: "The end of a stroke that does not finish with a serif. Terminals can be flat, angled, flared, rounded, or ball-shaped.",
+    why: "Terminal shapes strongly shape a typeface's personality, from the calligraphic flare of Old Style faces to the clean cuts of sans serifs."
+  },
+  {
+    term: 'Bracket',
+    /* Bracketed serifs: EB Garamond and Libre Baskerville. Bodoni Moda and Arvo are
+       unbracketed; Inter has no serifs. */
+    faces: ['old', 'trans'],
+    question: "Look at the small curved wedge joining the right stem of the lowercase “h” to its serif. What is this connection called?",
+    choices: ['Bracket', 'Serif', 'Spur'],
+    def: "The curved or wedge-shaped connection between a serif and the stem of a letter.",
+    why: "Bracketed serifs feel softer and more traditional, while unbracketed serifs look sharper. This is a key clue for identifying type classifications."
   }
 ];
 
@@ -2243,7 +2283,8 @@ function setClassPickerOpen(open) {
 }
 
 
-function activeCards() { return CARDS.filter(c => state.face !== 'sans' || c.term !== 'Serif'); }
+/* Cards for the current typeface, in their original order (v1.1: per-card "faces"; 12 / 11 / 10 / 10 / 10). */
+function activeCards() { return CARDS.filter(c => !c.faces || c.faces.includes(state.face)); }
 /* v1.1: the cards for the current typeface in study order. After "Shuffle & Start Again" the
    typeface has a saved shuffled order; cards it doesn't list (none today) are appended, and
    cards that don't apply are skipped, so any number of cards per typeface works. */
@@ -2317,7 +2358,7 @@ function measureMetrics(spec,f) {
   return {asc:205-m('h').actualBoundingBoxAscent,cap:205-m('H').actualBoundingBoxAscent,x:205-m('x').actualBoundingBoxAscent,base:205,desc:205+m('p').actualBoundingBoxDescent};
 }
 function locateFeature(spec,term) {
-  const idx = {'Ascender':2,'Counter':1,'Descender':1,'Bowl':1,'Serif':2,'Tittle':3,'Crossing':5,'Spine':0}[term];
+  const idx = {'Ascender':2,'Counter':1,'Descender':1,'Bowl':1,'Serif':2,'Tittle':3,'Crossing':5,'Spine':0,'Stem':3,'Shoulder':2,'Terminal':0,'Bracket':2}[term];
   const start=spec.getStartPositionOfChar(idx), end=spec.getEndPositionOfChar(idx);
   ctx.clearRect(0,0,820,300); ctx.font=FACES[state.face].size+'px '+FACES[state.face].font; ctx.textAlign='left'; ctx.textBaseline='alphabetic';
   ctx.fillText(WORD[idx],start.x,start.y);
@@ -2340,6 +2381,31 @@ function locateFeature(spec,term) {
   if(term==='Serif'){tx=minX+2;ty=203;}
   if(term==='Tittle'){const top=pts.filter(p=>p.y<minY+(205-minY)*.20); return {x:top.reduce((a,p)=>a+p.x,0)/top.length,y:top.reduce((a,p)=>a+p.y,0)/top.length};}
   if(term==='Spine')ty=(minY+205)/2;
+  /* v1.1 (Issue #2) markers. Each snaps to the nearest ink point in a region of its letter;
+     if a region comes back empty the general nearest-ink rule below is used instead. */
+  const nearestIn=(set,x,y)=>set.length?set.reduce((a,b)=>((b.x-x)**2+(b.y-y)**2<(a.x-x)**2+(a.y-y)**2?b:a)):null;
+  const xh=205-ctx.measureText('x').actualBoundingBoxAscent; /* meanline of the current face */
+  let hit=null;
+  if(term==='Stem'){ /* lowercase i: middle of the stroke between meanline and baseline */
+    const body=pts.filter(p=>p.y>xh+2), my=Math.round((xh+205)/2), row=body.filter(p=>p.y===my);
+    if(row.length)hit=nearestIn(body,(Math.min(...row.map(p=>p.x))+Math.max(...row.map(p=>p.x)))/2,my);
+  }
+  if(term==='Shoulder') /* lowercase h: top of the arch, where it turns down into the right leg */
+    hit=nearestIn(pts.filter(p=>p.y<xh+(205-xh)*.35&&p.y>minY+(xh-minY)*.5),minX+(maxX-minX)*.62,xh-2);
+  if(term==='Terminal'){ /* capital S: the end of the upper curve (rightmost ink in its top part) */
+    const up=pts.filter(p=>p.y<minY+(205-minY)*.35), mx=Math.max(...up.map(p=>p.x)), col=up.filter(p=>p.x>=mx-2);
+    if(col.length)hit=nearestIn(up,mx-3,col.reduce((a,p)=>a+p.y,0)/col.length);
+  }
+  if(term==='Bracket'){ /* lowercase h: outer side of the right stem, where it curves into the foot serif.
+       Follow the stem's right edge down from the lower x-height: the bracket is where that edge
+       starts flaring outward, before it reaches the serif's full width. Mark the middle of that curve. */
+    const yRow=Math.round(205-(205-xh)*.35); let r=maxX; while(r>minX&&!ink(r,yRow))r--;
+    const edge=y=>{let x=r;while(x<=maxX&&ink(x+1,y))x++;return x;};
+    let y0=null,y1=null;
+    for(let y=yRow;y<=205;y++){const e=edge(y); if(y0===null&&e>r+1)y0=y; if(e>r+(maxX-r)*.7){y1=y;break;}}
+    if(y0!==null&&y1!==null){const y=Math.round((y0+y1)/2); hit={x:edge(y),y};}
+  }
+  if(hit)return hit;
   return pts.reduce((a,b)=>((b.x-tx)**2+(b.y-ty)**2 < (a.x-tx)**2+(a.y-ty)**2 ? b:a));
 }
 
