@@ -22,6 +22,8 @@
   --terra: #D66244;
   --rtint: #FDF0EC;
   --line: #DCE0E5;
+  --cdone: #287D90;       /* v1.1 completion buttons: darker cyan, white text (4.75:1) */
+  --cdone-hover: #1F6474; /* hover shade of --cdone (6.7:1 with white) */
   --gap: 16px;
 }
 
@@ -798,6 +800,78 @@ button.kbrand {
   background: var(--terra);
 }
 
+/* v1.1 completion button ("Shuffle & Start Again" in both activities): darker cyan,
+   same reversed white typography. Disabled keeps the shared dimming with no hover change. */
+.bpri.bdone {
+  background: var(--cdone);
+  border-color: var(--cdone);
+}
+
+.bpri.bdone:hover {
+  background: var(--cdone-hover);
+  border-color: var(--cdone-hover);
+}
+
+.bpri.bdone:disabled:hover {
+  background: var(--cdone);
+  border-color: var(--cdone);
+}
+
+/* v1.1 Anatomy completion block: shown on both card faces once every card for the current
+   typeface has a first-try result; the cards stay reviewable with Prev / Next. */
+.cdone {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: var(--sub);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--cdone);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
+
+.cdone[hidden] {
+  display: none;
+}
+
+.cdone .ghead {
+  color: var(--dark);
+}
+
+.cdone-score {
+  font: 600 14px/1.4 'Inter', sans-serif;
+  color: var(--dark);
+}
+
+.cdone .bpri {
+  flex: 0 0 auto;
+}
+
+/* v1.1 completed Anatomy deck: Prev / Next (both card faces) are disabled and grayed out in
+   place; Flip stays active. Scoped to the flashcard controls, so Test Your Eye's disabled
+   Next button keeps its existing look. */
+.cctrl button:disabled,
+.cctrl button:disabled:hover {
+  background: var(--sub);
+  border-color: var(--line);
+  color: var(--mute);
+  opacity: 1;
+  cursor: default;
+}
+
+/* Answer buttons are also disabled once the deck is complete; they keep their result colors
+   (the final answer stays readable) and simply stop reacting to hover. */
+#card-choices .cbtn:disabled {
+  cursor: default;
+}
+
+#card-choices .cbtn:disabled:not(.ok):not(.no):hover {
+  background: var(--sub);
+  border-color: var(--line);
+}
+
 .bstp {
   min-height: 44px;
   min-width: 44px;
@@ -1323,6 +1397,12 @@ button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
             <h2 class="cq" id="card-question">Loading...</h2>
             <div class="clist" id="card-choices"></div>
             <div class="fb" id="card-feedback" aria-live="polite"></div>
+            <div aria-live="polite">
+              <div class="cdone" hidden>
+                <div><div class="ghead">Quiz Complete</div><div class="cdone-score"></div></div>
+                <button type="button" class="bpri bdone cdone-btn">Shuffle &amp; Start Again</button>
+              </div>
+            </div>
           </div>
           <div class="cctrl">
             <button class="bstp" id="btn-prev" aria-label="Previous card">&larr; Prev</button>
@@ -1337,6 +1417,12 @@ button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
             <h2 class="aterm" id="answer-term">Term</h2>
             <p class="adef" id="answer-def">Definition</p>
             <div class="awhy" id="answer-why">Why it matters</div>
+            <div aria-live="polite">
+              <div class="cdone" hidden>
+                <div><div class="ghead">Quiz Complete</div><div class="cdone-score"></div></div>
+                <button type="button" class="bpri bdone cdone-btn">Shuffle &amp; Start Again</button>
+              </div>
+            </div>
           </div>
           <div class="cctrl">
             <button class="bstp" id="btn-prev-back" aria-label="Previous card">&larr; Prev</button>
@@ -1411,6 +1497,12 @@ button:focus-visible, select:focus-visible, [tabindex="0"]:focus-visible {
         <div class="ctag">Identify This Specimen</div>
         <div class="clist" id="class-choices"></div>
         <div class="fb" id="class-feedback" aria-live="polite"></div>
+        <div aria-live="polite">
+          <div class="cdone" id="class-done" hidden>
+            <div><div class="ghead">Quiz Complete</div><div class="cdone-score"></div></div>
+            <button type="button" class="bpri bdone" id="class-restart">Shuffle &amp; Start Again</button>
+          </div>
+        </div>
         <button class="bpri" id="class-next">Next specimen</button>
       </div>
     </div>
@@ -1666,7 +1758,8 @@ let state = {
   responses: {},
   order: [],
   quizIndex: 0,
-  classScores: {}
+  classScores: {},
+  cardOrders: {} /* v1.1: shuffled Anatomy card order per typeface (terms); absent = original order */
 };
 
 /* Navigation Switching */
@@ -1869,7 +1962,7 @@ function renderAnatomyStage() {
   });
 
   /* Single Animated Terracotta Dot for Active Card Only */
-  const card = activeCards()[state.cardIndex];
+  const card = deck()[state.cardIndex];
   const pt = locateFeature(spec, card.term);
   const hl = document.getElementById('layer-hotspot');
   hl.innerHTML = `
@@ -1880,7 +1973,7 @@ function renderAnatomyStage() {
 
 /* Anatomy 3D Flip Flashcard */
 function renderCard() {
-  const card = activeCards()[state.cardIndex];
+  const card = deck()[state.cardIndex];
   document.getElementById('flashcard').classList.toggle('flipped', state.flipped);
   /* Phase 5.5: only the visible face can be reached by keyboard or screen reader; focus follows the flip. */
   const shown  = document.querySelector(state.flipped ? '.cback' : '.cfront');
@@ -1891,7 +1984,7 @@ function renderCard() {
     const i = [...hidden.querySelectorAll('.cctrl button')].indexOf(from);
     shown.querySelectorAll('.cctrl button')[i < 0 ? 1 : i].focus();
   }
-  document.getElementById('card-counter').textContent = `Card ${state.cardIndex + 1} of ${activeCards().length}`;
+  document.getElementById('card-counter').textContent = `Card ${state.cardIndex + 1} of ${deck().length}`;
   document.getElementById('card-question').textContent = card.question;
 
   const cw = document.getElementById('card-choices');
@@ -1930,13 +2023,24 @@ function renderCard() {
   restoreFocus(cw, 'data-choice', focusChoice);
 
   updateScore();
+  renderDone();
+  /* v1.1: a completed deck locks the answers and Prev / Next on both faces; Flip and Back to
+     Question stay active so the final explanation can be read (every card already has a
+     first-try result, so flipping cannot change the score). Recomputed on every render, so a
+     restart, a score reset, or a typeface with an incomplete deck restores normal navigation. */
+  const done = deckComplete();
+  for (const b of document.querySelectorAll('#card-choices .cbtn, #btn-prev, #btn-next, #btn-prev-back, #btn-next-back')) b.disabled = done;
+  /* If the control that had focus was just disabled or replaced, continue on the visible
+     face's Shuffle & Start Again button. */
+  const ae = document.activeElement;
+  if (done && (!ae || ae === document.body || ae.disabled)) shown.querySelector('.cdone-btn').focus();
   document.getElementById('answer-term').textContent = card.term;
   document.getElementById('answer-def').textContent = card.def;
   document.getElementById('answer-why').innerHTML = `<strong>Why It Matters:</strong> ${card.why}`;
 }
 
 function stepCard(delta) {
-  const count = activeCards().length;
+  const count = deck().length;
   state.cardIndex = (state.cardIndex + delta + count) % count;
   state.flipped = false;
   restoreChoice();
@@ -2059,9 +2163,15 @@ function renderClassView() {
   const fb = document.getElementById('class-feedback');
 
   if (state.testEye) {
-    document.getElementById("class-next").textContent = state.quizIndex === state.order.length - 1 ? "Shuffle & start again" : "Next specimen";
+    /* v1.1: on the last specimen there is no Next button; once it is identified correctly the
+       shared completion panel (same as Anatomy) appears below the feedback with the restart button. */
+    const lastSpecimen = state.quizIndex === state.order.length - 1;
+    const solved = state.classChoice === activeFace.name;
+    document.getElementById("class-next").hidden = lastSpecimen;
     /* Next specimen stays disabled until the current specimen is identified correctly. */
-    document.getElementById("class-next").disabled = state.classChoice !== activeFace.name;
+    document.getElementById("class-next").disabled = !solved;
+    const right = Object.values(state.classScores).filter(Boolean).length;
+    showDone(document.getElementById('class-done'), lastSpecimen && solved, `Final first-try score: ${right} / ${keys.length}`);
     quizBox.hidden = false;
     const results = Object.values(state.classScores);
     document.getElementById("class-score").textContent = `First-try score: ${results.filter(Boolean).length} / ${keys.length} • ${results.length} attempted`;
@@ -2134,7 +2244,45 @@ function setClassPickerOpen(open) {
 
 
 function activeCards() { return CARDS.filter(c => state.face !== 'sans' || c.term !== 'Serif'); }
-function scoreKey() { return state.face + ':' + activeCards()[state.cardIndex].term; }
+/* v1.1: the cards for the current typeface in study order. After "Shuffle & Start Again" the
+   typeface has a saved shuffled order; cards it doesn't list (none today) are appended, and
+   cards that don't apply are skipped, so any number of cards per typeface works. */
+function deck() {
+  const cards = activeCards(), order = state.cardOrders[state.face];
+  if (!order) return cards;
+  const byTerm = new Map(cards.map(c => [c.term, c]));
+  return [...order.filter(t => byTerm.has(t)).map(t => byTerm.get(t)), ...cards.filter(c => !order.includes(c.term))];
+}
+function scoreKey() { return state.face + ':' + deck()[state.cardIndex].term; }
+/* v1.1 completion: every card for this typeface has a first-try result (an answer, or a
+   flip before answering, which counts as a miss). Order of study doesn't matter. */
+function deckComplete() { return deck().every(c => (state.face + ':' + c.term) in state.scores); }
+function renderDone() {
+  const done = deckComplete();
+  const right = deck().filter(c => state.scores[state.face + ':' + c.term]).length;
+  const text = `Final first-try score: ${right} / ${deck().length}`;
+  for (const box of document.querySelectorAll('#col3-anatomy .cdone')) showDone(box, done, text);
+}
+/* Shared by both activities' completion panels. Only touch the DOM when something changed,
+   so the surrounding live region announces once. */
+function showDone(box, done, text) {
+  const score = box.querySelector('.cdone-score');
+  if (score.textContent !== text) score.textContent = text;
+  if (box.hidden === done) box.hidden = !done;
+}
+/* Shuffle & Start Again (either card face): new random order, this typeface's score and
+   answers cleared, back to the first card's question. Other typefaces keep their scores. */
+function restartDeck() {
+  for (const obj of [state.scores, state.responses]) for (const k of Object.keys(obj)) if (k.startsWith(state.face + ':')) delete obj[k];
+  state.cardOrders[state.face] = shuffle(activeCards().map(c => c.term));
+  state.cardIndex = 0; state.flipped = false; state.selectedChoice = null;
+  setGuidesOpen(false);
+  renderCard();
+  renderAnatomyStage();
+  /* The button just pressed is now hidden; continue from the first answer of the new cycle. */
+  document.querySelector('#card-choices .cbtn').focus();
+}
+for (const b of document.querySelectorAll('#col3-anatomy .cdone-btn')) b.addEventListener('click', restartDeck);
 function restoreChoice() { state.selectedChoice = state.responses[scoreKey()] || null; }
 function updateScore() {
   const results = Object.entries(state.scores).filter(([k]) => k.startsWith(state.face + ':')).map(([,v]) => v);
@@ -2148,6 +2296,12 @@ function shuffle(a) { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.rand
 document.getElementById("reset-class-score").onclick = () => {
   state.classScores = {}; state.order = shuffle(Object.keys(FACES)); state.quizIndex = 0;
   state.activeClassKey = state.order[0]; state.classChoice = null; renderClassView();
+};
+/* v1.1 Test Your Eye restart (completion panel): reshuffle, clear the score, hide the panel,
+   and continue from the first answer of the new first specimen. */
+document.getElementById('class-restart').onclick = () => {
+  document.getElementById('reset-class-score').onclick();
+  document.querySelector('#class-choices .cbtn').focus();
 };
 document.getElementById('class-next').onclick = () => {
   if (++state.quizIndex >= state.order.length) { state.classScores = {}; state.order = shuffle(Object.keys(FACES)); state.quizIndex=0; }
